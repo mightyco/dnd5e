@@ -66,10 +66,12 @@ module Dnd5e
 
       # Returns true if a combatant can enter this square.
       def traversable?(point, combatant = nil)
-        return true unless occupied?(point)
-        return true if combatant && ally_occupied?(point, combatant)
+        return !occupied?(point) unless combatant
 
-        false
+        points = footprint(point, combatant)
+        points.all? do |pt|
+          !occupied?(pt) || self_occupied?(pt, combatant) || ally_occupied?(pt, combatant)
+        end
       end
 
       # Returns true if the square is occupied by an ally of the combatant.
@@ -78,7 +80,22 @@ module Dnd5e
         return false unless list
         return false unless combatant.respond_to?(:team) && combatant.team
 
-        list.any? { |occ| occ.respond_to?(:team) && occ.team == combatant.team }
+        list.any? { |occ| occ.respond_to?(:team) && occ.team == combatant.team && occ != combatant }
+      end
+
+      # Returns true if the square is occupied by the combatant itself.
+      def self_occupied?(point, combatant)
+        @occupants[point]&.include?(combatant)
+      end
+
+      # Returns all grid points a combatant occupies when its top-left is at the given origin.
+      def footprint(origin, combatant)
+        size = combatant.respond_to?(:statblock) ? combatant.statblock.size : :medium
+        squares = { large: 2, huge: 3, gargantuan: 4 }[size] || 1
+
+        (0...squares).to_a.product((0...squares).to_a).map do |dx, dy|
+          Point2D.new(origin.x + (dx * 5), origin.y + (dy * 5))
+        end
       end
 
       NEIGHBOR_OFFSETS = [-5, 0, 5].product([-5, 0, 5]).reject { |x, y| x.zero? && y.zero? }.freeze

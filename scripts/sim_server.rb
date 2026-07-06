@@ -29,7 +29,9 @@ configure :test do
 end
 
 # Logging
-logger = Logger.new('log/api.log')
+log_dir = File.expand_path('../log', __dir__)
+FileUtils.mkdir_p(log_dir)
+logger = Logger.new(File.join(log_dir, 'api.log'))
 
 # --- STATIC ASSETS ---
 

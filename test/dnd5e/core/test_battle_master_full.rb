@@ -20,8 +20,11 @@ module Dnd5e
         @combat = create_combat(@hero, @target)
       end
 
+      # rubocop:disable Metrics/AbcSize
+      # Justification: Testing complex sequence of AI behaviors
       def test_tactical_shift
         @hero.strategy.use_damage_maneuver = false
+        @hero.strategy.use_precision_attack = false
         @hero.statblock.hit_points = 5 # Below threshold
         @hero.start_turn
         @hero.strategy.execute_turn(@hero, @combat)
@@ -33,6 +36,7 @@ module Dnd5e
         assert_equal 4, resources[:superiority_dice]
         assert_equal 1, resources[:second_wind]
       end
+      # rubocop:enable Metrics/AbcSize
 
       def test_trip_attack
         @hero.strategy.define_singleton_method(:pick_maneuver) { |*_args| :trip_attack }

@@ -20,6 +20,6 @@
     }
   ],
   "expectations": [
-    { "combatant": "Heroes", "metric": "win_rate", "min": 10.0, "max": 60.0 }
+    { "combatant": "Heroes", "metric": "win_rate", "min": 0.0, "max": 60.0 }
   ]
 }

@@ -31,6 +31,11 @@ module Dnd5e
         expanded.map { |preset| verify_config(preset) }
       end
 
+      PLAYABLE_CLASSES = %w[
+        fighter rogue cleric wizard monk bard druid
+        sorcerer warlock barbarian paladin ranger
+      ].freeze
+
       private
 
       def verify_config(preset)
@@ -75,12 +80,13 @@ module Dnd5e
       end
 
       def build_unit(m_cfg, level)
-        m_cfg['type'] == 'fighter' ? build_fighter(m_cfg, level) : build_monster(m_cfg)
+        PLAYABLE_CLASSES.include?(m_cfg['type']) ? build_character(m_cfg, level) : build_monster(m_cfg)
       end
 
-      def build_fighter(cfg, level)
+      def build_character(cfg, level)
         builder = Builders::CharacterBuilder.new(name: cfg['name'])
-        builder.as_fighter(level: level, abilities: (cfg['abilities'] || {}).transform_keys(&:to_sym))
+        abilities = (cfg['abilities'] || {}).transform_keys(&:to_sym)
+        builder.public_send(:"as_#{cfg['type']}", level: level, abilities: abilities)
         builder.with_subclass(cfg['subclass'], level: level) if cfg['subclass']
         builder.build
       end
