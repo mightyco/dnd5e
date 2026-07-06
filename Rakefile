@@ -60,11 +60,14 @@ task :examples do
   puts "\nAll examples passed."
 end
 
-desc 'Run tests, linting, and e2e'
-task all: %i[test test:coverage:check lint ui:e2e examples]
+desc 'Run the full CI suite (tests, linting, e2e, examples)'
+task ci: %i[test test:coverage:check lint ui:e2e examples]
+
+desc 'Alias for backward compatibility'
+task all: :ci
 
 desc 'Unified Holistic Verification Gate (Tests, Coverage, Lint, UI E2E, Examples)'
-task gate: :all
+task gate: :ci
 
 desc 'Run tests with coverage enabled'
 task :coverage do
