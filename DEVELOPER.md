@@ -45,6 +45,18 @@ To automatically fix safe offenses:
 rubocop -A
 ```
 
+## ✅ Continuous Integration
+
+CI runs on a development machine, not on GitHub's runners:
+
+```bash
+scripts/local_ci.sh 12 13   # pull request numbers
+```
+
+Each PR's head commit gets a clean clone, `rake all` and `rake test:balance`, then a `local-ci` commit status. Logs are in `~/.local/state/local-ci/`. PRs from forks are refused, because their code would run with your credentials.
+
+It needs `gh` (logged in), rbenv with the version in `.ruby-version` (build with `rustc` installed for YJIT), Node.js 24, and a Chromium. On ARM Linux, `npx playwright install --with-deps chromium` provides one; elsewhere set `LOCAL_CI_CHROME` to a browser binary. The browser runs with `--no-sandbox` against the local app.
+
 ## 📊 Benchmarking
 
 Running all examples exercises the core simulation loop and is the slowest part of the suite.

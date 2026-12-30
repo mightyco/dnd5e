@@ -4,10 +4,9 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   RUBY_YJIT_ENABLE: '1'
 
+# The primary gate is scripts/local_ci.sh. Run this by hand for an x86 check.
 on:
-  push:
-    branches: [ main ]
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   test:

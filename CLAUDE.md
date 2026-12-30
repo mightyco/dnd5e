@@ -23,7 +23,8 @@ npm run lint --prefix ui
 npm run build --prefix ui             # ui/dist, which the server serves
 ```
 
-- While iterating, `rake test` and `rake lint` are enough. `rake ci` must pass before a final commit or push. GitHub Actions runs it plus `test:balance`.
+- While iterating, `rake test` and `rake lint` are enough. `rake ci` must pass before a final commit or push.
+- The merge gate is `scripts/local_ci.sh PR_NUMBER...`, which runs CI on this machine and posts a `local-ci` status on the PR. Merge only when it passes. The GitHub Actions workflow is manual-only (`gh workflow run ci.yml --ref BRANCH`).
 - Coverage must stay at or above 90% and must not drop more than 0.5 points below `.coverage_baseline`.
 - `rake ui:e2e` (part of `rake ci`) runs `scripts/verify_e2e_flow.js`, which needs Puppeteer (`npm ci` at the root).
 - Simulation loops can hang, so run ad-hoc scripts under `timeout`.
