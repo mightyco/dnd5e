@@ -3,6 +3,7 @@
 require_relative '../core/team'
 require_relative 'result'
 require_relative 'combat_result_handler'
+require_relative 'result_tally'
 
 require 'logger'
 
@@ -53,7 +54,25 @@ module Dnd5e
         report_string
       end
 
+      def reset_tally
+        [@results, @initiative_wins, @battle_wins, @initiative_battle_wins].each(&:clear)
+      end
+
+      def export_tally
+        { 'results' => ResultTally.export(@results), 'wins' => win_counts.map(&:to_h) }
+      end
+
+      def merge_tally(tally, teams)
+        @teams = teams if @teams.empty?
+        @results.concat(ResultTally.restore(tally['results'], teams))
+        win_counts.zip(tally['wins']) { |mine, theirs| mine.merge!(theirs) { |_, a, b| a + b } }
+      end
+
       private
+
+      def win_counts
+        [@initiative_wins, @battle_wins, @initiative_battle_wins]
+      end
 
       def handle_combat_start(data)
         return unless data[:combat].respond_to?(:teams)

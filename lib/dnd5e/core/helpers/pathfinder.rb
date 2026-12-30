@@ -37,7 +37,8 @@ module Dnd5e
             _, current, current_g = current_node
 
             return current if current == goal
-            next if out_of_bounds?(current, start)
+            # A stale entry (a cheaper route was found later) cannot improve any neighbor.
+            next if current_g > g_scores[current] || out_of_bounds?(current, start)
 
             ctx = { goal: goal, combatant: combatant, open_set: open_set, g_scores: g_scores, came_from: came_from }
             expand_node(current, current_g, ctx)
@@ -75,10 +76,10 @@ module Dnd5e
         # rubocop:disable-next Metrics/AbcSize
         def expand_node(current, current_g, ctx)
           @grid.neighbors(current).each do |neighbor|
-            next unless @grid.traversable?(neighbor, ctx[:combatant]) || neighbor == ctx[:goal]
-
+            # Compare costs first: it is much cheaper than the occupancy check.
             tentative_g = current_g + @grid.movement_cost(neighbor)
             next unless tentative_g < ctx[:g_scores].fetch(neighbor, 1_000_000)
+            next unless @grid.traversable?(neighbor, ctx[:combatant]) || neighbor == ctx[:goal]
 
             ctx[:came_from][neighbor] = current
             ctx[:g_scores][neighbor] = tentative_g

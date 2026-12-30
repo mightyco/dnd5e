@@ -67,11 +67,9 @@ module Dnd5e
       # Returns true if a combatant can enter this square.
       def traversable?(point, combatant = nil)
         return !occupied?(point) unless combatant
+        return passable?(point, combatant) if squares_per_side(combatant) == 1
 
-        points = footprint(point, combatant)
-        points.all? do |pt|
-          !occupied?(pt) || self_occupied?(pt, combatant) || ally_occupied?(pt, combatant)
-        end
+        footprint(point, combatant).all? { |pt| passable?(pt, combatant) }
       end
 
       # Returns true if the square is occupied by an ally of the combatant.
@@ -90,13 +88,15 @@ module Dnd5e
 
       # Returns all grid points a combatant occupies when its top-left is at the given origin.
       def footprint(origin, combatant)
-        size = combatant.respond_to?(:statblock) ? combatant.statblock.size : :medium
-        squares = { large: 2, huge: 3, gargantuan: 4 }[size] || 1
+        squares = squares_per_side(combatant)
+        return [origin] if squares == 1
 
         (0...squares).to_a.product((0...squares).to_a).map do |dx, dy|
           Point2D.new(origin.x + (dx * 5), origin.y + (dy * 5))
         end
       end
+
+      SQUARES_PER_SIDE = { large: 2, huge: 3, gargantuan: 4 }.freeze
 
       NEIGHBOR_OFFSETS = [-5, 0, 5].product([-5, 0, 5]).reject { |x, y| x.zero? && y.zero? }.freeze
 
@@ -130,6 +130,15 @@ module Dnd5e
       end
 
       private
+
+      def passable?(point, combatant)
+        !occupied?(point) || self_occupied?(point, combatant) || ally_occupied?(point, combatant)
+      end
+
+      def squares_per_side(combatant)
+        size = combatant.respond_to?(:statblock) ? combatant.statblock.size : :medium
+        SQUARES_PER_SIDE.fetch(size, 1)
+      end
 
       def calc_diagonal_distance(pos_a, pos_b, a_alt, b_alt)
         dx = (pos_a.x - pos_b.x).abs

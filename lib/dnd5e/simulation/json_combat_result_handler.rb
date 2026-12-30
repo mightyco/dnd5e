@@ -9,6 +9,7 @@ module Dnd5e
     # Collects detailed combat data and exports it as JSON for visual playback.
     # rubocop:disable-next Metrics/ClassLength
     class JSONCombatResultHandler < CombatResultHandler
+      # Combats merged from worker processes have string keys; read them through to_json.
       attr_reader :combat_data
 
       def initialize(capture_snapshots: false)
@@ -34,6 +35,19 @@ module Dnd5e
 
       def to_json(*_args)
         JSON.pretty_generate(@combat_data)
+      end
+
+      def reset_tally
+        @combat_data.clear
+        @current_combat = nil
+      end
+
+      def export_tally
+        @combat_data
+      end
+
+      def merge_tally(tally, _teams)
+        @combat_data.concat(tally)
       end
 
       private
