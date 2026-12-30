@@ -31,7 +31,7 @@ For a guide on how to interpret these results, see the **[Simulation Lab Guide](
 
 ## 📋 Governance
 This project follows strict engineering standards. For more information, see:
-- [GEMINI.md](GEMINI.md): Project overview and AI instructions.
+- [CLAUDE.md](CLAUDE.md): Architecture, commands and AI agent instructions.
 - [STYLE_GUIDE.md](STYLE_GUIDE.md): Coding and formatting standards (10/100/17 limits).
 - [DEVELOPER.md](DEVELOPER.md): Rules management and benchmarking.
 
