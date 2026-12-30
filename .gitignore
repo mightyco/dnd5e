@@ -69,3 +69,6 @@ results.json
 
 execution_times.txt
 .sdd/
+
+# JavaScript dependencies (installed with npm ci)
+node_modules/

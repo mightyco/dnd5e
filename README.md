@@ -14,7 +14,7 @@ The engine currently supports the **Simulation Analysis Laboratory**, comparing 
 ## 🛠 Getting Started
 
 1.  **Prerequisites**: Ruby 3.3.x (3.3.9+), Node.js 20+, Bundler.
-2.  **Install**: `bundle install && npm install --prefix docs/portal`
+2.  **Install**: `bundle install && npm ci && npm install --prefix docs/portal`
 3.  **Build Rules**: `bundle exec rake rules:build` (Ingests data from `srd_reference/`)
 4.  **Run Tests**: `bundle exec rake test`
 5.  **Run Experiments**: See the `examples/` directory (e.g., `ruby examples/example_science_class_balance.rb`).
