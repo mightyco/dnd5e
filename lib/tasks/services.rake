@@ -34,7 +34,7 @@ module ServiceHelpers
   end
 
   def self.kill_process_group(pid)
-    Process.kill('-TERM', -pid) # Kill process group
+    Process.kill('-TERM', pid) # The '-' signal prefix targets the process group
   rescue Errno::ESRCH
     Process.kill('TERM', pid)
   end
