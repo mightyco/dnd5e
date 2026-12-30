@@ -20,13 +20,13 @@ module Dnd5e
       def test_monk_lv1_features
         monk = builder.as_monk(level: 1).build
 
-        assert(monk.feature_manager.features.any? { |f| f.is_a?(Core::Features::MartialArts) })
+        assert(monk.feature_manager.features.any?(Core::Features::MartialArts))
       end
 
       def test_monk_lv2_features
         monk = builder.as_monk(level: 2).build
 
-        assert(monk.feature_manager.features.any? { |f| f.is_a?(Core::Features::FlurryOfBlows) })
+        assert(monk.feature_manager.features.any?(Core::Features::FlurryOfBlows))
       end
 
       def test_monk_has_extra_attack_at_level_five

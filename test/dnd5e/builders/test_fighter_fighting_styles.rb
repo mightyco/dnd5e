@@ -12,7 +12,7 @@ module Dnd5e
                                .with_fighting_style(:archery)
                                .build
 
-        assert(hero.feature_manager.features.any? { |f| f.is_a?(Core::Features::ArcheryStyle) })
+        assert(hero.feature_manager.features.any?(Core::Features::ArcheryStyle))
       end
 
       def test_fighter_dueling_style
@@ -21,7 +21,7 @@ module Dnd5e
                                .with_fighting_style(:dueling)
                                .build
 
-        assert(hero.feature_manager.features.any? { |f| f.is_a?(Core::Features::DuelingStyle) })
+        assert(hero.feature_manager.features.any?(Core::Features::DuelingStyle))
       end
     end
   end

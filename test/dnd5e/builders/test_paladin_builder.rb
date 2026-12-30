@@ -32,7 +32,7 @@ module Dnd5e
       def test_paladin_has_divine_smite_at_level_two
         paladin = builder.as_paladin(level: 2).build
 
-        assert(paladin.feature_manager.features.any? { |f| f.is_a?(Core::Features::DivineSmite) })
+        assert(paladin.feature_manager.features.any?(Core::Features::DivineSmite))
       end
 
       def test_paladin_has_extra_attack_at_level_five

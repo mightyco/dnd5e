@@ -20,13 +20,13 @@ module Dnd5e
       def test_warlock_no_agonizing_blast_lv1
         warlock = builder.as_warlock(level: 1).build
 
-        refute(warlock.feature_manager.features.any? { |f| f.is_a?(Core::Features::AgonizingBlast) })
+        refute(warlock.feature_manager.features.any?(Core::Features::AgonizingBlast))
       end
 
       def test_warlock_has_agonizing_blast_lv2
         warlock = builder.as_warlock(level: 2).build
 
-        assert(warlock.feature_manager.features.any? { |f| f.is_a?(Core::Features::AgonizingBlast) })
+        assert(warlock.feature_manager.features.any?(Core::Features::AgonizingBlast))
       end
 
       def test_agonizing_blast_damage_modifier

@@ -118,7 +118,7 @@ module Dnd5e
         self
       end
 
-      # rubocop:disable Metrics/CyclomaticComplexity
+      # rubocop:disable-next Metrics/CyclomaticComplexity
       def with_fighting_style(style_key)
         feature = case style_key.to_sym
                   when :archery then Core::Features::ArcheryStyle.new
@@ -131,7 +131,6 @@ module Dnd5e
         @features << feature if feature
         self
       end
-      # rubocop:enable Metrics/CyclomaticComplexity
 
       def with_armor(armor_key)
         armor = Core::ArmorRegistry.create(armor_key)

@@ -69,7 +69,7 @@ module Dnd5e
         build_final_result(attacker, defender, attack, roll_data, outcome, dmg_data)
       end
 
-      # rubocop:disable Metrics/AbcSize
+      # rubocop:disable-next Metrics/AbcSize
       def calculate_damage(attacker, defender, attack, roll_data, outcome)
         return { damage: 0, rolls: [], modifier: 0 } unless outcome[:success] || attack.mastery == :graze
 
@@ -87,7 +87,6 @@ module Dnd5e
 
         { damage: total_dmg, rolls: base_rolls + extra_rolls, modifier: mod }
       end
-      # rubocop:enable Metrics/AbcSize
 
       def handle_hit_effects(attacker, defender, attack, outcome, dmg_data)
         # Trigger on_attack_hit for Maneuvers and other on-hit features
@@ -108,7 +107,7 @@ module Dnd5e
         dmg_data[:damage] = [1, att.statblock.ability_modifier(atk.relevant_stat)].max
       end
 
-      # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/ParameterLists
+      # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength, Metrics/ParameterLists
       def build_final_result(attacker, defender, attack, roll_data, outcome, dmg_data)
         details = {
           attack_roll: roll_data[:total], raw_roll: roll_data[:raw], modifier: roll_data[:modifier],
@@ -123,7 +122,6 @@ module Dnd5e
                               outcome: outcome.merge(damage: dmg_data[:damage]),
                               details: details)
       end
-      # rubocop:enable Metrics/AbcSize, Metrics/MethodLength, Metrics/ParameterLists
 
       def hp_and_prof_details(attacker, defender)
         {

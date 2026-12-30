@@ -7,7 +7,7 @@ module Dnd5e
     module Helpers
       # Helper for damage roll calculations.
       class DamageRollHelper
-        # rubocop:disable Metrics/AbcSize
+        # rubocop:disable-next Metrics/AbcSize
         def self.calculate_modifier(attacker, attack, options)
           # Start with weapon's built-in modifier and magic bonus
           base_mod = attack.damage_dice.modifier + (attack.respond_to?(:magic_bonus) ? attack.magic_bonus : 0)
@@ -28,7 +28,6 @@ module Dnd5e
 
           base_mod + ability_mod + feature_mod
         end
-        # rubocop:enable Metrics/AbcSize
 
         def self.calculate_dice(_attacker, attack, is_crit, _options)
           count = attack.damage_dice.count

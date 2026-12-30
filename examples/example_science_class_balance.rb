@@ -84,8 +84,8 @@ compositions.each do |comp|
                                 .simulations_per_step(200)
                                 .control_group { |_| create_team('Pure Fighters', { fighter: 3 }, 5) }
                                 .test_group do |_|
-                                  create_team('Mixed Party',
-                                              { fighter: comp[:fighters], wizard: comp[:wizards] }, 5)
+    create_team('Mixed Party',
+                { fighter: comp[:fighters], wizard: comp[:wizards] }, 5)
   end
                                 .run
 end

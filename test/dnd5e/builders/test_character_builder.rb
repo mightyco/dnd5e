@@ -38,7 +38,7 @@ module Dnd5e
                                     .with_subclass(:champion)
                                     .build
 
-        assert(character.feature_manager.features.any? { |f| f.is_a?(Core::Features::ImprovedCritical) })
+        assert(character.feature_manager.features.any?(Core::Features::ImprovedCritical))
       end
 
       def test_with_strategy_override_takes_precedence_over_subclass
@@ -143,7 +143,7 @@ module Dnd5e
                                     .with_feat(:tough)
                                     .build
 
-        assert(character.feature_manager.features.any? { |f| f.is_a?(Core::Features::Tough) })
+        assert(character.feature_manager.features.any?(Core::Features::Tough))
       end
 
       def test_build_invalid_name

@@ -3,6 +3,10 @@
 require 'rake/testtask'
 require 'etc'
 
+# Enable YJIT here and, through the environment, in every Ruby process rake spawns.
+ENV['RUBY_YJIT_ENABLE'] ||= '1'
+RubyVM::YJIT.enable if ENV['RUBY_YJIT_ENABLE'] == '1' && defined?(RubyVM::YJIT.enable)
+
 # Load tasks from lib/tasks
 Dir.glob('lib/tasks/*.rake').each { |r| import r }
 

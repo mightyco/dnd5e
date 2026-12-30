@@ -64,7 +64,7 @@ module Dnd5e
           notify_mastery(context[:options][:combat], context[:attacker], context[:defender], :pushing_attack, success)
         end
 
-        # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+        # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
         def execute_push(combat, attacker, defender)
           attacker_pos = combat.grid.find_position(attacker)
           defender_pos = combat.grid.find_position(defender)
@@ -83,7 +83,6 @@ module Dnd5e
           new_pos = Point2D.new(defender_pos.x + push_x, defender_pos.y + push_y)
           combat.grid.move(defender, new_pos)
         end
-        # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 
         def notify_mastery(combat, attacker, defender, mastery, success)
           return unless combat.respond_to?(:notify_observers)

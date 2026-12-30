@@ -8,7 +8,7 @@ module Dnd5e
 
       def initialize(teams:, num_simulations:, max_rounds: 100, distance: 30)
         raise ArgumentError, 'A scenario must have at least two teams' unless teams.length >= 2
-        raise ArgumentError, 'Teams must be of type Core::Team' unless teams.all? { |team| team.is_a?(Core::Team) }
+        raise ArgumentError, 'Teams must be of type Core::Team' unless teams.all?(Core::Team)
 
         @teams = teams
         @num_simulations = num_simulations

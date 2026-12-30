@@ -44,7 +44,7 @@ module Dnd5e
       def test_cleric_features
         cleric = builder.as_cleric(level: 1).build
 
-        assert(cleric.feature_manager.features.any? { |f| f.is_a?(Core::Features::DivineSpark) })
+        assert(cleric.feature_manager.features.any?(Core::Features::DivineSpark))
       end
     end
   end

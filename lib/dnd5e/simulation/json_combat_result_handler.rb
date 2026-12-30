@@ -7,7 +7,7 @@ require_relative 'attack_formatting'
 module Dnd5e
   module Simulation
     # Collects detailed combat data and exports it as JSON for visual playback.
-    # rubocop:disable Metrics/ClassLength
+    # rubocop:disable-next Metrics/ClassLength
     class JSONCombatResultHandler < CombatResultHandler
       attr_reader :combat_data
 
@@ -18,7 +18,7 @@ module Dnd5e
         @capture_snapshots = capture_snapshots
       end
 
-      # rubocop:disable Metrics/CyclomaticComplexity
+      # rubocop:disable-next Metrics/CyclomaticComplexity
       def update(event, data)
         case event
         when :combat_start then handle_combat_start(data)
@@ -31,7 +31,6 @@ module Dnd5e
         else handle_result_events(event, data)
         end
       end
-      # rubocop:enable Metrics/CyclomaticComplexity
 
       def to_json(*_args)
         JSON.pretty_generate(@combat_data)
@@ -135,12 +134,12 @@ module Dnd5e
       end
 
       def spatial_snapshot(combat)
-        combat.combatants.each_with_object({}) do |c, acc|
-          acc[c.name] = combatant_data(c, combat)
+        combat.combatants.to_h do |c|
+          [c.name, combatant_data(c, combat)]
         end
       end
 
-      # rubocop:disable Metrics/AbcSize
+      # rubocop:disable-next Metrics/AbcSize
       def combatant_data(combatant, combat)
         pos = combat ? combat.grid.find_position(combatant) : find_ctx_pos(combatant)
         atk = combatant.attacks.first
@@ -149,7 +148,6 @@ module Dnd5e
           ac: combatant.statblock.armor_class, team: combatant.team&.name }
           .merge(combat_stats(combatant, atk))
       end
-      # rubocop:enable Metrics/AbcSize
 
       def combat_stats(comb, atk)
         { attack_bonus: calculate_atk_bonus(comb, atk),
@@ -174,6 +172,5 @@ module Dnd5e
         combatant.instance_variable_get(:@combat_context)&.grid&.find_position(combatant)
       end
     end
-    # rubocop:enable Metrics/ClassLength
   end
 end

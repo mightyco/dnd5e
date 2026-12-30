@@ -7,7 +7,7 @@ module Dnd5e
       module ExtraAttackHelper
         private
 
-        # rubocop:disable Metrics/MethodLength
+        # rubocop:disable-next Metrics/MethodLength
         def try_extra_attacks(combatant, target, attack, combat)
           target = ensure_alive_target(combatant, target, combat)
           return unless target
@@ -26,7 +26,6 @@ module Dnd5e
 
           try_gwm_bonus_attack(combatant, target, attack, combat)
         end
-        # rubocop:enable Metrics/MethodLength
 
         def try_horde_breaker_attack(combatant, target, attack, combat)
           return if combatant.turn_context.flags[:horde_breaker_used]
@@ -91,7 +90,7 @@ module Dnd5e
           combat.attack(combatant, target, attack: light_weapon, offhand: true)
         end
 
-        # rubocop:disable Metrics/AbcSize
+        # rubocop:disable-next Metrics/AbcSize
         def try_gwm_bonus_attack(combatant, target, _attack, combat)
           return unless combatant.feature_manager.features.any? { |f| f.name == 'Great Weapon Master' }
           return unless combatant.turn_context.bonus_action_available?
@@ -104,7 +103,6 @@ module Dnd5e
           combatant.turn_context.use_bonus_action
           combat.attack(combatant, target, attack: heavy_weapon)
         end
-        # rubocop:enable Metrics/AbcSize
       end
     end
   end
