@@ -4,6 +4,8 @@ require 'sinatra'
 require 'json'
 require 'fileutils'
 require 'logger'
+
+RubyVM::YJIT.enable if defined?(RubyVM::YJIT.enable)
 require_relative '../lib/dnd5e/builders/character_builder'
 require_relative '../lib/dnd5e/builders/monster_builder'
 require_relative '../lib/dnd5e/core/feat_registry'
@@ -73,7 +75,7 @@ def build_metadata_payload
   assemble_metadata(cls, scs)
 end
 
-# rubocop:disable Metrics/MethodLength
+# rubocop:disable-next Metrics/MethodLength
 def assemble_metadata(cls, scs)
   {
     classes: cls, subclasses: scs,
@@ -87,7 +89,6 @@ def assemble_metadata(cls, scs)
     shields: ['shield'], ui_schema: build_ui_schema
   }
 end
-# rubocop:enable Metrics/MethodLength
 
 def discover_classes_and_subclasses
   all_classes = %w[fighter wizard rogue barbarian paladin monk ranger cleric bard druid sorcerer warlock]

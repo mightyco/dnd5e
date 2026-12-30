@@ -76,9 +76,8 @@ end
 def print_header
   puts 'D&D 2024 Subclass Benchmark'
   puts '==========================='
-  # rubocop:disable Style/FormatStringToken
+  # rubocop:disable-next Style/FormatStringToken
   printf "%-22s | %-20s | %-10s | %-10s\n", 'Subclass', 'Encounter', 'Win Rate', 'Avg Rounds'
-  # rubocop:enable Style/FormatStringToken
   puts '-' * 75
 end
 
@@ -94,9 +93,8 @@ end
 def run_encounter_suite(subclass, name)
   ENCOUNTERS.each do |enc|
     res = run_benchmark(subclass, enc)
-    # rubocop:disable Style/FormatStringToken
+    # rubocop:disable-next Style/FormatStringToken
     printf "%-22s | %-20s | %8.1f%% | %10.1f\n", name, enc[:name], res[:win_rate], res[:avg_rounds]
-    # rubocop:enable Style/FormatStringToken
   end
 end
 

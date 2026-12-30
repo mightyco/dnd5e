@@ -41,7 +41,7 @@ module Dnd5e
       def test_sorcerer_has_innate_sorcery
         sorcerer = builder.as_sorcerer(level: 1).build
 
-        assert(sorcerer.feature_manager.features.any? { |f| f.is_a?(Core::Features::InnateSorcery) })
+        assert(sorcerer.feature_manager.features.any?(Core::Features::InnateSorcery))
       end
     end
   end

@@ -44,7 +44,7 @@ module Dnd5e
       def test_druid_features
         druid = builder.as_druid(level: 1).build
 
-        assert(druid.feature_manager.features.any? { |f| f.is_a?(Core::Features::WildShape) })
+        assert(druid.feature_manager.features.any?(Core::Features::WildShape))
       end
 
       def test_druid_wild_shape_lv2

@@ -86,7 +86,7 @@ module Dnd5e
       def test_as_paladin_level_two
         p2 = CharacterBuilder.new(name: 'P2').as_paladin(level: 2).build
 
-        assert(p2.feature_manager.features.any? { |f| f.is_a?(Core::Features::DivineSmite) })
+        assert(p2.feature_manager.features.any?(Core::Features::DivineSmite))
       end
 
       def test_as_monk
@@ -99,7 +99,7 @@ module Dnd5e
         m2 = CharacterBuilder.new(name: 'M2').as_monk(level: 2).build
 
         assert_equal 2, m2.statblock.resources.resources[:focus_points]
-        assert(m2.feature_manager.features.any? { |f| f.is_a?(Core::Features::FlurryOfBlows) })
+        assert(m2.feature_manager.features.any?(Core::Features::FlurryOfBlows))
       end
 
       def test_as_ranger

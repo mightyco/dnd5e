@@ -37,7 +37,7 @@ module Dnd5e
                                 })
       end
 
-      # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+      # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
       def self.resolve_push(attacker, defender, combat)
         return unless combat
 
@@ -65,7 +65,6 @@ module Dnd5e
         combat.grid.move(defender, new_pos)
         notify_mastery(combat, attacker, defender, :push, true)
       end
-      # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 
       def self.resolve_topple(att, defn, atk, combat)
         dc = Helpers::SaveResolutionHelper.calculate_dc(att, atk)

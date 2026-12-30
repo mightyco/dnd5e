@@ -33,7 +33,7 @@ module Dnd5e
       def test_ranger_features
         ranger = builder.as_ranger(level: 1).build
 
-        assert(ranger.feature_manager.features.any? { |f| f.is_a?(Core::Features::HuntersMark) })
+        assert(ranger.feature_manager.features.any?(Core::Features::HuntersMark))
       end
 
       def test_ranger_has_extra_attack_at_level_five

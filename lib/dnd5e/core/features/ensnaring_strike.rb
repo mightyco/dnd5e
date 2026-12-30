@@ -12,7 +12,7 @@ module Dnd5e
           super(name: 'Ensnaring Strike')
         end
 
-        # rubocop:disable Naming/PredicateMethod
+        # rubocop:disable-next Naming/PredicateMethod
         def activate(attacker, combat)
           return false if active?(attacker) || !can_cast?(attacker)
 
@@ -22,7 +22,6 @@ module Dnd5e
           attacker.turn_context.use_bonus_action
           true
         end
-        # rubocop:enable Naming/PredicateMethod
 
         def on_attack_hit(context)
           attacker = context[:attacker]

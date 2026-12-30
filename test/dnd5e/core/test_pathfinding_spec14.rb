@@ -46,7 +46,7 @@ module Dnd5e
         refute @grid.traversable?(Point2D.new(0, 0), @large_unit)
       end
 
-      # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+      # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
       def test_large_creature_pathfinding
         # Wall from y=0 to y=10 at x=10
         @grid.place(MockUnit.new('Wall', MockStatblock.new(:medium), nil), Point2D.new(10, 0))
@@ -69,7 +69,6 @@ module Dnd5e
           end
         end
       end
-      # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
     end
   end
 end

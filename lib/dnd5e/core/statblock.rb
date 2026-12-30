@@ -9,7 +9,7 @@ require_relative 'statblock_mechanics'
 module Dnd5e
   module Core
     # Represents a character's stat block in the D&D 5e system.
-    # rubocop:disable Metrics/ClassLength
+    # rubocop:disable-next Metrics/ClassLength
     class Statblock
       include StatblockInitialization
       include StatblockMechanics
@@ -70,7 +70,7 @@ module Dnd5e
         @character = character
       end
 
-      # rubocop:disable Metrics/MethodLength
+      # rubocop:disable-next Metrics/MethodLength
       def armor_class
         return @armor_class if defined?(@armor_class) && @armor_class
 
@@ -90,7 +90,6 @@ module Dnd5e
 
         base
       end
-      # rubocop:enable Metrics/MethodLength
 
       attr_writer :armor_class
 
@@ -152,6 +151,5 @@ module Dnd5e
         copy
       end
     end
-    # rubocop:enable Metrics/ClassLength
   end
 end

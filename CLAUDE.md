@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-A D&D 2024 combat simulator in Ruby 3.3.9, used to measure class balance and build trade-offs by simulation. A Sinatra API and a React UI sit on top of the engine.
+A D&D 2024 combat simulator in Ruby 4.1 (YJIT on via the Rakefile and sim server; set RUBY_YJIT_ENABLE=1 for direct `ruby` runs), used to measure class balance and build trade-offs by simulation. A Sinatra API and a React UI sit on top of the engine.
 
 ## Commands
 

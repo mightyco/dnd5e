@@ -26,7 +26,7 @@ module Dnd5e
 
         private
 
-        # rubocop:disable Metrics/MethodLength, Metrics/ParameterLists
+        # rubocop:disable-next Metrics/MethodLength, Metrics/ParameterLists
         def perform_search(start, goal, combatant, open_set, g_scores, came_from)
           iterations = 0
           while open_set.any?
@@ -44,7 +44,6 @@ module Dnd5e
           end
           nil
         end
-        # rubocop:enable Metrics/MethodLength, Metrics/ParameterLists
 
         def reconstruct_path(came_from, current)
           path = []
@@ -73,7 +72,7 @@ module Dnd5e
           open_set.delete_at(best_idx)
         end
 
-        # rubocop:disable Metrics/AbcSize
+        # rubocop:disable-next Metrics/AbcSize
         def expand_node(current, current_g, ctx)
           @grid.neighbors(current).each do |neighbor|
             next unless @grid.traversable?(neighbor, ctx[:combatant]) || neighbor == ctx[:goal]
@@ -87,7 +86,6 @@ module Dnd5e
             ctx[:open_set] << [f_score, neighbor, tentative_g]
           end
         end
-        # rubocop:enable Metrics/AbcSize
 
         # Chebyshev distance for 8-way movement on a 5ft grid (D&D 5e style).
         def heuristic(point_a, point_b)

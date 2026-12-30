@@ -22,7 +22,7 @@ The CI workflow MUST be triggered automatically on every `push` to any branch an
 
 ### Requirement: Ruby Environment Consistency
 
-The workflow MUST use the Ruby version specified in the project's `.ruby-version` file (currently 3.3.9).
+The workflow MUST use the Ruby version specified in the project's `.ruby-version` file (currently 4.1.0).
 
 ### Requirement: Build Prerequisites
 

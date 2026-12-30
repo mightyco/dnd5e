@@ -44,7 +44,7 @@ module Dnd5e
       def test_bard_features
         bard = builder.as_bard(level: 1).build
 
-        assert(bard.feature_manager.features.any? { |f| f.is_a?(Core::Features::BardicInspiration) })
+        assert(bard.feature_manager.features.any?(Core::Features::BardicInspiration))
       end
 
       def test_bardic_inspiration_scaling

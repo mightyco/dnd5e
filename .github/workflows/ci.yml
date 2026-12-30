@@ -2,6 +2,7 @@ name: CI
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  RUBY_YJIT_ENABLE: '1'
 
 on:
   push:
@@ -17,7 +18,7 @@ jobs:
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: '3.3.9'
+        ruby-version: '4.1.0'
         bundler-cache: true
     - name: Build rules cache
       run: bundle exec rake rules:build

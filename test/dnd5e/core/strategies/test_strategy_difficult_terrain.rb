@@ -22,7 +22,7 @@ module Dnd5e
           @fighter.start_turn
         end
 
-        # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+        # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
         def test_movement_respects_difficult_terrain_cost
           # Fighter speed is 30.
           # Target path: (0,0) -> (5,0) -> (10,0) -> (15,0)
@@ -50,7 +50,6 @@ module Dnd5e
           assert_equal Point2D.new(15, 0), pos
           assert_equal 25, @fighter.turn_context.movement_used
         end
-        # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
       end
     end
   end

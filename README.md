@@ -13,7 +13,7 @@ The engine currently supports the **Simulation Analysis Laboratory**, comparing 
 
 ## 🛠 Getting Started
 
-1.  **Prerequisites**: Ruby 3.3.x (3.3.9+), Node.js 20+, Bundler.
+1.  **Prerequisites**: Ruby 4.1+ (with YJIT; building it needs `rustc`), Node.js 20+, Bundler.
 2.  **Install**: `bundle install && npm install --prefix docs/portal`
 3.  **Build Rules**: `bundle exec rake rules:build` (Ingests data from `srd_reference/`)
 4.  **Run Tests**: `bundle exec rake test`

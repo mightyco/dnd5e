@@ -41,13 +41,13 @@ module Dnd5e
       def test_barbarian_has_rage_feature
         barbarian = builder.as_barbarian(level: 1).build
 
-        assert(barbarian.feature_manager.features.any? { |f| f.is_a?(Core::Features::Rage) })
+        assert(barbarian.feature_manager.features.any?(Core::Features::Rage))
       end
 
       def test_barbarian_has_reckless_attack_at_level_two
         barbarian = builder.as_barbarian(level: 2).build
 
-        assert(barbarian.feature_manager.features.any? { |f| f.is_a?(Core::Features::RecklessAttack) })
+        assert(barbarian.feature_manager.features.any?(Core::Features::RecklessAttack))
       end
 
       def test_barbarian_has_extra_attack_at_level_five
