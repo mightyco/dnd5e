@@ -4,6 +4,7 @@ unless ENV['MUTANT']
   require 'simplecov'
   SimpleCov.start do
     add_filter '/test/'
+    add_filter '/lib/tasks/' # Rake tooling, tested but not part of the coverage target
   end
 end
 

@@ -1,8 +1,0 @@
-image: gitpod/workspace-ruby-3.3
-
-tasks:
-  - init: bundle install
-
-additionalRepositories:
-    - url: https://github.com/mightyco/dotfiles
-    - init: bash dotfiles/bootstrap.sh
