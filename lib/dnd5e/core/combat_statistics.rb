@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../simulation/result'
+require_relative '../simulation/result_tally'
 
 module Dnd5e
   module Core
@@ -57,7 +57,24 @@ module Dnd5e
         report_parts.join("\n")
       end
 
+      def reset_tally
+        [@results, @initiative_wins, @battle_wins, @initiative_battle_wins].each(&:clear)
+      end
+
+      def export_tally
+        { 'results' => Simulation::ResultTally.export(@results), 'wins' => win_counts.map(&:to_h) }
+      end
+
+      def merge_tally(tally, teams)
+        @results.concat(Simulation::ResultTally.restore(tally['results'], teams))
+        win_counts.zip(tally['wins']) { |mine, theirs| mine.merge!(theirs) { |_, a, b| a + b } }
+      end
+
       private
+
+      def win_counts
+        [@initiative_wins, @battle_wins, @initiative_battle_wins]
+      end
 
       def record_wins(winner, initiative_winner)
         winner_name = winner.name

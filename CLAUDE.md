@@ -38,7 +38,7 @@ npm run build --prefix ui             # ui/dist, which the server serves
 
 **Construction (`lib/dnd5e/builders`)**: `CharacterBuilder` and `MonsterBuilder`, with per-class logic in `class_logic/`. Feats, weapons and subclasses are looked up through registries in `core/`.
 
-**Simulation (`lib/dnd5e/simulation`)**: `Runner` repeats a `Scenario`, deep-copying each statblock per battle. Strategy and feature objects are **shared across iterations**, so state stored on them leaks from one battle into the next.
+**Simulation (`lib/dnd5e/simulation`)**: `Runner` repeats a `Scenario`, deep-copying each statblock per battle. Strategy and feature objects are **shared across iterations**, so state stored on them leaks from one battle into the next. From 50 battles up it forks one worker per core (`DND5E_WORKERS=1` for serial, e.g. when debugging) if the handler implements `reset_tally`, `export_tally` and `merge_tally`; anything else a handler or observer records in a worker is lost.
 
 **API and UI**
 - `scripts/sim_server.rb` turns a JSON preset into scenarios (`VariableExpander` handles parameter sweeps), runs them, and returns `JSONCombatResultHandler` output. It builds characters itself (`build_member` and friends) and hardcodes the class and monster lists, so a new class or monster needs changes there too.

@@ -4,6 +4,7 @@ require_relative '../core/team_combat'
 require_relative 'silent_combat_result_handler'
 require_relative 'simulation_combat_result_handler'
 require_relative 'scenario'
+require_relative 'parallel_execution'
 
 require 'logger'
 
@@ -11,13 +12,16 @@ module Dnd5e
   module Simulation
     # Runs the simulation by executing the scenario multiple times and aggregating results.
     class Runner
+      include ParallelExecution
+
       attr_reader :scenario, :results, :result_handler, :logger
 
-      def initialize(scenario:, result_handler:, logger: Logger.new($stdout))
+      def initialize(scenario:, result_handler:, logger: Logger.new($stdout), workers: nil)
         @scenario = scenario
         @results = []
         @result_handler = result_handler
         @logger = logger
+        @workers = workers || default_workers
         @logger.formatter = proc do |_severity, _datetime, _progname, msg|
           "#{msg}\n"
         end
@@ -54,7 +58,10 @@ module Dnd5e
       end
 
       def run
-        @scenario.num_simulations.times { run_battle }
+        count = @scenario.num_simulations
+        return run_parallel(count) if parallel?(count)
+
+        count.times { run_battle }
       end
 
       def export_json(path)

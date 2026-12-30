@@ -2,6 +2,7 @@
 
 require_relative 'result'
 require_relative 'combat_result_handler'
+require_relative 'result_tally'
 
 require 'logger'
 
@@ -29,6 +30,18 @@ module Dnd5e
       def handle_result(_combat, winner, initiative_winner)
         result = Result.new(winner: winner, initiative_winner: initiative_winner)
         @results << result
+      end
+
+      def reset_tally
+        @results.clear
+      end
+
+      def export_tally
+        ResultTally.export(@results)
+      end
+
+      def merge_tally(tally, teams)
+        @results.concat(ResultTally.restore(tally, teams))
       end
 
       private
