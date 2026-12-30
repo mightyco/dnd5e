@@ -25,7 +25,7 @@ npm run build --prefix ui             # ui/dist, which the server serves
 
 - While iterating, `rake test` and `rake lint` are enough. `rake ci` must pass before a final commit or push. GitHub Actions runs it plus `test:balance`.
 - Coverage must stay at or above 90% and must not drop more than 0.5 points below `.coverage_baseline`.
-- `rake ui:e2e` (part of `rake ci`) runs `scripts/verify_e2e_flow.js`, which needs Puppeteer. No `package.json` declares it.
+- `rake ui:e2e` (part of `rake ci`) runs `scripts/verify_e2e_flow.js`, which needs Puppeteer (`npm ci` at the root).
 - Simulation loops can hang, so run ad-hoc scripts under `timeout`.
 
 ## Architecture
