@@ -1,105 +1,69 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+A D&D 2024 combat simulator in Ruby 3.3.9, used to measure class balance and build trade-offs by simulation. A Sinatra API and a React UI sit on top of the engine.
+
+## Commands
+
+```bash
+bundle install
+bundle exec rake test                 # all Minitest tests (SimpleCov always on)
+bundle exec ruby -Ilib -Itest test/path/to/file_test.rb              # one file
+bundle exec ruby -Ilib -Itest test/path/to/file_test.rb -n /pattern/ # one test
+bundle exec rake lint                 # RuboCop
+bundle exec rake examples             # every examples/*.rb (slow; FAST_SIM=true skips the slowest)
+bundle exec rake ci                   # test, coverage check, lint, UI E2E, examples
+bundle exec rake test:balance         # balance expectations over data/simulations/presets
+bundle exec rake rules:build          # regenerate data/rules_cache.json from srd_reference/
+bundle exec rake start | stop | status  # API + built UI on http://localhost:4567
+
+npm test --prefix ui                  # Vitest
+npm run lint --prefix ui
+npm run build --prefix ui             # ui/dist, which the server serves
+```
+
+- While iterating, `rake test` and `rake lint` are enough. `rake ci` must pass before a final commit or push. GitHub Actions runs it plus `test:balance`.
+- Coverage must stay at or above 90% and must not drop more than 0.5 points below `.coverage_baseline`.
+- `rake ui:e2e` (part of `rake ci`) runs `scripts/verify_e2e_flow.js`, which needs Puppeteer. No `package.json` declares it.
+- Simulation loops can hang, so run ad-hoc scripts under `timeout`.
+
+## Architecture
+
+**Engine (`lib/dnd5e/core`)**
+- `Combat` runs rounds through `TurnManager`, holds positions in `TacticalGrid`, and raises `CombatTimeoutError` at `max_rounds`. `TeamCombat` (exactly two teams) overrides targeting and end conditions, so a change to base `Combat` behavior may not reach it.
+- A combatant's decisions live in its `strategy` (`strategies/`). The class strategies build on shared helpers and `SimpleStrategy` logic, so check them all when changing base behavior.
+- Feats and class or subclass abilities are `Feature` subclasses (`features/`) called by `FeatureManager` hooks. A new hook needs a no-op default on `Feature`, because the manager `send`s it to every feature.
+- `Combat` publishes events (`:combat_start`, `:turn_start`, `:attack_resolved`, `:move_resolved`, `:combat_end`, ...). Result handlers observe them; logging and statistics belong there.
+
+**Construction (`lib/dnd5e/builders`)**: `CharacterBuilder` and `MonsterBuilder`, with per-class logic in `class_logic/`. Feats, weapons and subclasses are looked up through registries in `core/`.
+
+**Simulation (`lib/dnd5e/simulation`)**: `Runner` repeats a `Scenario`, deep-copying each statblock per battle. Strategy and feature objects are **shared across iterations**, so state stored on them leaks from one battle into the next.
+
+**API and UI**
+- `scripts/sim_server.rb` turns a JSON preset into scenarios (`VariableExpander` handles parameter sweeps), runs them, and returns `JSONCombatResultHandler` output. It builds characters itself (`build_member` and friends) and hardcodes the class and monster lists, so a new class or monster needs changes there too.
+- `ui/` (Vite + React) is the app the server serves. `docs/portal/` is a separate Docusaurus site (port 3000) that renders the ADRs and specs and has its own copy of the simulation components.
+
+## Conventions
+
+- RuboCop defaults apply (10-line methods, 100-line classes, ABC 17, 120 columns); see `STYLE_GUIDE.md`. Get behavior green first, then refactor. Ask before adding a `rubocop:disable`.
+- Reproduce a bug with a test or script before fixing it. A backend change that affects the UI also needs the E2E check.
+- Simulation output has to be auditable: log rolls and resolution logic with full metadata, and when a change alters mechanics, explain its effect on combat math (ADRs and design docs included).
+- Verify rules claims against `srd_reference/` (and `rules_reference/`, a gitignored local directory that may be absent). The 2024 rules in those files win over memory; say so when a rule is not there.
+- Commits follow Conventional Commits (`.githooks/commit-msg-template`).
+
 ## Architecture Context
 
-This project uses the [SDD plugin](https://github.com/joestump/claude-plugin-sdd) for architecture governance.
+This project uses the [SDD plugin](https://github.com/joestump/claude-plugin-sdd) for architecture governance. Its skills need [qmd](https://github.com/tobi/qmd); if the repo is not indexed, run `/sdd:index`.
 
 - Architecture Decision Records are in `docs/adrs/`
 - Specifications are in `docs/openspec/specs/`
 
-### qmd Dependency
+Code governed by an ADR or spec carries a comment naming it:
 
-Starting with SDD plugin v5.0.0, [qmd](https://github.com/tobi/qmd) is a hard dependency — `/sdd:init` enforces qmd presence at setup, and every qmd-aware consumer skill (`/sdd:prime`, `/sdd:check`, `/sdd:audit`, `/sdd:discover`, `/sdd:adr`, `/sdd:spec`, `/sdd:plan`, `/sdd:work`, `/sdd:review`) MAY assume qmd is installed and MUST NOT include conditional fallback paths. If a skill needs to handle "qmd installed but this repo not yet indexed", it routes to `/sdd:index` rather than silently degrading. This invariant lets every skill be designed for hybrid retrieval rather than around its absence.
-
-### SDD Skills
-
-| Skill | Purpose |
-|-------|---------|
-| `/sdd:adr` | Create a new Architecture Decision Record (ADR) using MADR format |
-| `/sdd:spec` | Create a specification with requirements, scenarios, and design rationale |
-| `/sdd:list` | List all architecture decisions and specs with their status |
-| `/sdd:status` | Change the status of an ADR or spec (e.g., proposed to accepted, draft to… |
-| `/sdd:docs` | Generate a documentation site from your ADRs and specs |
-| `/sdd:init` | Set up CLAUDE.md with SDD plugin references for architecture-aware sessions |
-| `/sdd:prime` | Load ADR and spec context into the session for architecture-aware responses |
-| `/sdd:check` | Quick-check code against ADRs and specs for drift |
-| `/sdd:audit` | Comprehensive audit of design artifact alignment across the project |
-| `/sdd:discover` | Discover implicit architectural decisions and spec-worthy subsystems in an… |
-| `/sdd:plan` | Break an existing spec into trackable issues in your issue tracker |
-| `/sdd:organize` | Retroactively group existing issues into tracker-native projects |
-| `/sdd:enrich` | Retroactively add branch naming and PR convention sections to existing issue… |
-| `/sdd:work` | Pick up tracker issues and implement them in parallel using git worktrees |
-| `/sdd:review` | Review and merge PRs produced by /sdd:work using reviewer-responder agent pairs |
-| `/sdd:graph` | Build and query the SDD artifact graph |
-| `/sdd:index` | Index a repository's ADRs, OpenSpec specs, and source code into qmd… |
-| `/sdd:report-friction` | File a feedback issue against the SDD plugin (joestump/claude-plugin-sdd) when… |
-| `/sdd:retro` | Comprehensive retrospective tool for analyzing failures and improving workflows |
-| `/sdd:search` | Unified semantic exploration skill combining qmd hybrid retrieval with cgg… |
-
-<!--
-  AUTHORING NOTE: The skills table above is generated at runtime by /sdd:init
-  from `skills/*/SKILL.md` frontmatter (name + first sentence of description),
-  ordered by the canonical lifecycle list maintained in `skills/init/SKILL.md`
-  under "Skills Table Generation". When /sdd:init materializes a fresh
-  CLAUDE.md, it replaces the `| Skill | Purpose |
-|-------|---------|
-| `/sdd:adr` | Create a new Architecture Decision Record (ADR) using MADR format |
-| `/sdd:spec` | Create a specification with requirements, scenarios, and design rationale |
-| `/sdd:list` | List all architecture decisions and specs with their status |
-| `/sdd:status` | Change the status of an ADR or spec (e.g., proposed to accepted, draft to… |
-| `/sdd:docs` | Generate a documentation site from your ADRs and specs |
-| `/sdd:init` | Set up CLAUDE.md with SDD plugin references for architecture-aware sessions |
-| `/sdd:prime` | Load ADR and spec context into the session for architecture-aware responses |
-| `/sdd:check` | Quick-check code against ADRs and specs for drift |
-| `/sdd:audit` | Comprehensive audit of design artifact alignment across the project |
-| `/sdd:discover` | Discover implicit architectural decisions and spec-worthy subsystems in an… |
-| `/sdd:plan` | Break an existing spec into trackable issues in your issue tracker |
-| `/sdd:organize` | Retroactively group existing issues into tracker-native projects |
-| `/sdd:enrich` | Retroactively add branch naming and PR convention sections to existing issue… |
-| `/sdd:work` | Pick up tracker issues and implement them in parallel using git worktrees |
-| `/sdd:review` | Review and merge PRs produced by /sdd:work using reviewer-responder agent pairs |
-| `/sdd:graph` | Build and query the SDD artifact graph |
-| `/sdd:index` | Index a repository's ADRs, OpenSpec specs, and source code into qmd… |
-| `/sdd:report-friction` | File a feedback issue against the SDD plugin (joestump/claude-plugin-sdd) when… |
-| `/sdd:retro` | Comprehensive retrospective tool for analyzing failures and improving workflows |
-| `/sdd:search` | Unified semantic exploration skill combining qmd hybrid retrieval with cgg… |` marker with the
-  generated GFM table. When converging an existing CLAUDE.md, it merges the
-  generated rows into the user's existing table additively.
-
-  Do NOT hand-edit a table into this file. Adding a new skill is a single
-  drop-in: create `skills/<name>/SKILL.md` with `name` and `description`
-  frontmatter, and the row will appear on the next `/sdd:init` run.
-
-  The static row list that used to live here was kept only as authoring
-  reference; it has been removed to prevent the two sources from drifting
-  out of sync.
--->
-
-
-Run `/sdd:prime [topic]` at the start of a session to load relevant ADRs and specs into context.
-
-### Governing Comments
-
-When implementing code governed by ADRs or specs, leave comments referencing the governing artifacts:
-
+```ruby
+# Governing: ADR-0003 (automated balance governance), SPEC-XXXX REQ "Requirement Name"
 ```
-// Governing: ADR-0001 (chose JWT over sessions), SPEC-0003 REQ "Token Validation"
-```
-
-These comments help future sessions (and `/sdd:check`) trace implementation back to decisions.
-
-### Workflow
-
-1. **Decide**: `/sdd:adr` — record the architectural decision
-2. **Specify**: `/sdd:spec` — formalize requirements with RFC 2119 language
-3. **Plan**: `/sdd:plan` — break the spec into trackable issues in your tracker
-4. **Enrich**: `/sdd:organize` and `/sdd:enrich` — add projects and branch conventions
-5. **Build**: `/sdd:work` — pick up issues and implement in parallel using git worktrees
-6. **Review**: `/sdd:review` — review and merge PRs with spec-aware code review
-7. **Validate**: `/sdd:check` and `/sdd:audit` to catch drift
-
-### Session Coordination
-
-When orchestrating multiple SDD plugin skills in a single session (e.g., running `/sdd:work` on several issues), use `TeamCreate` to coordinate agents. Do not spawn ad-hoc background agents for work that requires coordination — `SendMessage` only works within a Team, and isolated agents cannot see sibling file claims or type creations.
-
 
 ### SDD Configuration
 

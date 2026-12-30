@@ -4,19 +4,19 @@ This document covers rule management, code quality, and benchmarking for the D&D
 
 ## 📜 Rules Management for AI Agents
 
-To support the AI coding assistant's "Rules Sage" persona, we maintain a text-based reference of the D&D 2024 rules.
+So that AI coding agents can check rules claims, we maintain a text-based reference of the D&D 2024 rules.
 
 ### Setup
 1.  **Obtain PDFs**: Place your legally obtained D&D 2024 Core Rulebook PDFs into the `rules_reference/` directory.
     *   *Note*: This directory is `.gitignored` to prevent copyright infringement. Do not commit these files.
 2.  **Extract Text**: Run the extraction script to convert PDFs to lightweight text files.
     ```bash
-    ruby extract_rules.rb
+    ruby scripts/extract_rules.rb
     ```
     *   This requires the `pdf-reader` gem (`bundle install` or `gem install pdf-reader`).
 
 ### How it Works
-*   The `.cursorrules` file instructs the AI to read `rules_reference/*.txt` when answering rules questions.
+*   [CLAUDE.md](CLAUDE.md) instructs agents to verify rules claims against `srd_reference/` and `rules_reference/`.
 *   This ensures the AI uses the actual text of the rules rather than potentially hallucinated or outdated training data.
 
 ## 🛠 Code Quality & Linting
@@ -47,16 +47,10 @@ rubocop -A
 
 ## 📊 Benchmarking
 
-The project includes a utility script to time the execution of all examples. This is useful for detecting performance regressions in the core simulation loop.
+Running all examples exercises the core simulation loop and is the slowest part of the suite.
 
 ### Performance Testing
-Run the benchmarking script:
-
-```bash
-./time_examples.sh
-```
-
-This will output timing data to `execution_times.txt`. For fast validation during development, use the `FAST_SIM=true` environment variable to skip slow simulations (> 5s).
+Use the `FAST_SIM=true` environment variable to skip the slowest examples:
 
 ```bash
 FAST_SIM=true bundle exec rake all
