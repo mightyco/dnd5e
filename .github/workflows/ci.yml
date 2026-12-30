@@ -8,7 +8,6 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
 
 jobs:
   test:
@@ -20,6 +19,16 @@ jobs:
       with:
         ruby-version: '4.1.0'
         bundler-cache: true
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - name: Install E2E browser
+      run: |
+        npm ci
+        npx puppeteer browsers install chrome
+        # Ubuntu 24.04 runners block the unprivileged namespaces Chrome's sandbox needs.
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
     - name: Build rules cache
       run: bundle exec rake rules:build
     - name: Build UI artifacts
