@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { api, message } from '../../api';
 
 export const LabRunnerForm = ({ onResults }) => {
   const [level, setLevel] = useState(1);
@@ -8,27 +9,16 @@ export const LabRunnerForm = ({ onResults }) => {
   const runSimulation = async () => {
     setRunning(true);
     try {
-      const response = await fetch('/api/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          num_simulations: sims,
-          level: level,
-          teams: [
-            { name: 'Heroes', members: [{ name: 'Hero', type: 'fighter' }] },
-            { name: 'Monsters', members: [{ name: 'Goblin 1', type: 'goblin' }, { name: 'Goblin 2', type: 'goblin' }] }
-          ]
-        })
-      });
-      
-      const results = await response.json();
-      if (results.error) {
-        alert('Error: ' + results.error);
-      } else {
-        onResults(results);
-      }
+      onResults(await api('POST', '/run', {
+        num_simulations: sims,
+        level: level,
+        teams: [
+          { name: 'Heroes', members: [{ name: 'Hero', type: 'fighter' }] },
+          { name: 'Monsters', members: [{ name: 'Goblin 1', type: 'goblin' }, { name: 'Goblin 2', type: 'goblin' }] }
+        ]
+      }));
     } catch (err) {
-      alert('Failed to connect to Simulation API. Ensure scripts/sim_server.rb is running.');
+      alert(message(err));
     }
     setRunning(false);
   };

@@ -1,0 +1,37 @@
+[Unit]
+Description=Combat simulator server
+After=network.target
+
+[Service]
+User=${PROD_USER}
+Group=${PROD_USER}
+WorkingDirectory=${PROD_APP_DIR}/current/site
+Environment=RUN_DIR=/run/${PROD_RUNTIME_DIR} RUBY=${RUBY_DIR}/bin/ruby
+RuntimeDirectory=${PROD_RUNTIME_DIR}/sim
+RuntimeDirectoryMode=0750
+UMask=0077
+ExecStart=${PROD_NODE} server/index.ts
+Restart=always
+RestartSec=3
+CPUQuota=50%
+CPUWeight=20
+Nice=10
+MemoryHigh=640M
+MemoryMax=768M
+MemorySwapMax=0
+TasksMax=64
+# Running out of memory ends the simulation, not the server.
+OOMPolicy=continue
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

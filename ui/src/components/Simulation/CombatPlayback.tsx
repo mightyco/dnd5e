@@ -270,12 +270,6 @@ const CombatPlaybackContent = ({ combatData }) => {
 
   return (
     <div className="combat-playback-container" data-testid="combat-playback" style={{ background: '#222', color: '#fff', padding: '1.5rem', borderRadius: '12px', border: '1px solid #444' }}>
-      <style>{`
-        .damage-flash { animation: flash-red 0.5s; }
-        .heal-flash { animation: flash-green 0.5s; }
-        @keyframes flash-red { 0% { background: rgba(211, 47, 47, 0.4); } 100% { background: transparent; } }
-        @keyframes flash-green { 0% { background: rgba(76, 175, 80, 0.4); } 100% { background: transparent; } }
-      `}</style>
       
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>

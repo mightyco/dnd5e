@@ -110,3 +110,14 @@ h1, h2, h3, h4 {
 .animate-in {
   animation: fadeIn 0.3s ease-out forwards;
 }
+
+/* Combat replay */
+.damage-flash { animation: flash-red 0.5s; }
+.heal-flash { animation: flash-green 0.5s; }
+@keyframes flash-red { 0% { background: rgba(211, 47, 47, 0.4); } 100% { background: transparent; } }
+@keyframes flash-green { 0% { background: rgba(76, 175, 80, 0.4); } 100% { background: transparent; } }
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
