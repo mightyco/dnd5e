@@ -13,8 +13,8 @@ module Dnd5e
         def find_path(start, goal, combatant = nil)
           return [] if start == goal
 
-          # node structure: [f_score, current_point, g_score]
-          open_set = [[heuristic(start, goal), start, 0]]
+          # node structure: [priority, current_point, g_score], sorted so that the best one is last
+          open_set = [[0, start, 0]]
           g_scores = { start => 0 }
           came_from = {}
 
@@ -33,14 +33,14 @@ module Dnd5e
             iterations += 1
             return nil if iterations > 1000
 
-            current_node = find_best_node(open_set)
-            _, current, current_g = current_node
+            _, current, current_g = open_set.pop
 
             return current if current == goal
             # A stale entry (a cheaper route was found later) cannot improve any neighbor.
             next if current_g > g_scores[current] || out_of_bounds?(current, start)
 
-            ctx = { goal: goal, combatant: combatant, open_set: open_set, g_scores: g_scores, came_from: came_from }
+            ctx = { start: start, goal: goal, combatant: combatant,
+                    open_set: open_set, g_scores: g_scores, came_from: came_from }
             expand_node(current, current_g, ctx)
           end
           nil
@@ -59,18 +59,25 @@ module Dnd5e
           (current.x - start.x).abs > 1000 || (current.y - start.y).abs > 1000
         end
 
-        def find_best_node(open_set)
-          best_idx = 0
-          best_f = open_set[0][0]
+        def enqueue(open_set, node)
+          index = open_set.bsearch_index { |other| other[0] <= node[0] } || open_set.size
+          open_set.insert(index, node)
+        end
 
-          open_set.each_with_index do |node, i|
-            if node[0] < best_f
-              best_f = node[0]
-              best_idx = i
-            end
-          end
+        # Open ground has many routes of equal cost. Trying the ones nearest the goal first, and then
+        # the ones nearest the straight line, finds one of them without exploring the rest.
+        # The three values share one integer because comparing arrays is slow.
+        def priority(point, cost, ctx)
+          remaining = heuristic(point, ctx[:goal])
+          offset = [line_offset(point, ctx[:start], ctx[:goal]), 0xFFFFFF].min
+          ((((cost + remaining) << 14) | remaining) << 24) | offset
+        end
 
-          open_set.delete_at(best_idx)
+        # Grows with the distance between the point and the line from start to goal.
+        def line_offset(point, start, goal)
+          dx = goal.x - start.x
+          dy = goal.y - start.y
+          (((point.x - goal.x) * dy) - ((point.y - goal.y) * dx)).abs
         end
 
         # rubocop:disable-next Metrics/AbcSize
@@ -83,8 +90,7 @@ module Dnd5e
 
             ctx[:came_from][neighbor] = current
             ctx[:g_scores][neighbor] = tentative_g
-            f_score = tentative_g + heuristic(neighbor, ctx[:goal])
-            ctx[:open_set] << [f_score, neighbor, tentative_g]
+            enqueue(ctx[:open_set], [priority(neighbor, tentative_g, ctx), neighbor, tentative_g])
           end
         end
 

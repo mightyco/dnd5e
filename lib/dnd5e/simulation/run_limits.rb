@@ -13,9 +13,8 @@ module Dnd5e
       COMBATANTS = 20
       NAME_LENGTH = 60
       FEATS = 10
-      # Distance is capped because the pathfinder gives up, slowly, on long open stretches.
       RANGES = {
-        'num_simulations' => 1..BATTLES, 'max_rounds' => 1..100, 'distance' => 0..120, 'level' => 1..20,
+        'num_simulations' => 1..BATTLES, 'max_rounds' => 1..100, 'distance' => 0..600, 'level' => 1..20,
         'count' => 1..COMBATANTS, 'ac' => 1..40, 'hp' => 1..2000, 'ability score' => 1..30
       }.freeze
       TYPES = (MemberFactory::CLASSES + MemberFactory::MONSTERS).freeze

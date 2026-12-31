@@ -75,7 +75,7 @@ test('refuses runs that are malformed or too large', async () => {
   await refused({}, /two teams/)
   await refused(battle({ num_simulations: 501 }), /Num simulations/)
   await refused(battle({ num_simulations: 1e300 }), /Num simulations/)
-  await refused(battle({ distance: 600 }), /Distance/)
+  await refused(battle({ distance: 605 }), /Distance/)
   await refused(battle({ teams: [goblins(11), goblins(10)] }), /20 combatants/)
   await refused(battle({ teams: [goblins('1e9'), goblins(1)] }), /Count/)
   await refused(battle({ num_simulations: 100, variables: { level: [1, 2, 3, 4, 5, 6] } }), /500 battles/)
