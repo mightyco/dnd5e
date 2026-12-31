@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
+import { api, message } from '../../api';
 
 export const SimulationLibrary = ({ onRun, onEdit }) => {
   const [simulations, setSimulations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [runningId, setRunningId] = useState(null);
 
   const fetchSims = async () => {
     try {
-      const response = await fetch('/api/simulations');
-      const data = await response.json();
-      setSimulations(data);
+      setSimulations(await api('GET', '/simulations'));
     } catch (err) {
       console.error('Failed to fetch simulations', err);
     } finally {
@@ -21,23 +21,21 @@ export const SimulationLibrary = ({ onRun, onEdit }) => {
   }, []);
 
   const runSimulation = async (id) => {
+    setRunningId(id);
     try {
-      const response = await fetch(`/api/simulations/run/${id}`, { method: 'POST' });
-      const results = await response.json();
-      onRun(results);
+      onRun(await api('POST', `/simulations/run/${id}`));
     } catch (err) {
-      alert('Failed to run simulation');
+      alert(message(err));
+    } finally {
+      setRunningId(null);
     }
   };
 
   const editSimulation = async (id) => {
     try {
-      const response = await fetch(`/api/simulations/${id}`);
-      if (!response.ok) throw new Error('Failed to fetch preset details');
-      const data = await response.json();
-      onEdit(data);
+      onEdit(await api('GET', `/simulations/${id}`));
     } catch (err) {
-      alert('Error loading preset for editing');
+      alert(message(err));
     }
   };
 
@@ -87,6 +85,7 @@ export const SimulationLibrary = ({ onRun, onEdit }) => {
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button 
                   onClick={() => runSimulation(sim.id)} 
+                  disabled={runningId !== null}
                   data-testid={`run-preset-${sim.id}`}
                   style={{ 
                     flexGrow: 2,
@@ -100,7 +99,7 @@ export const SimulationLibrary = ({ onRun, onEdit }) => {
                     fontWeight: 'bold'
                   }}
                 >
-                  Run Scenario
+                  {runningId === sim.id ? 'Running…' : 'Run Scenario'}
                 </button>
                 <button 
                   onClick={() => editSimulation(sim.id)} 

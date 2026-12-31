@@ -1,0 +1,12 @@
+{
+  "name": "dnd5e-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test 'test/*.test.ts'",
+    "typecheck": "../ui/node_modules/.bin/tsc -p ."
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

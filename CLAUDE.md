@@ -42,7 +42,8 @@ npm run build --prefix ui             # ui/dist, which the server serves
 **Simulation (`lib/dnd5e/simulation`)**: `Runner` repeats a `Scenario`, deep-copying each statblock per battle. Strategy and feature objects are **shared across iterations**, so state stored on them leaks from one battle into the next. From 50 battles up it forks one worker per core (`DND5E_WORKERS=1` for serial, e.g. when debugging) if the handler implements `reset_tally`, `export_tally` and `merge_tally`; anything else a handler or observer records in a worker is lost.
 
 **API and UI**
-- `scripts/sim_server.rb` turns a JSON preset into scenarios (`VariableExpander` handles parameter sweeps), runs them, and returns `JSONCombatResultHandler` output. It builds characters itself (`build_member` and friends) and hardcodes the class and monster lists, so a new class or monster needs changes there too.
+- `scripts/sim_server.rb` turns a JSON preset into scenarios (`VariableExpander` handles parameter sweeps), runs them, and returns `JSONCombatResultHandler` output. `PayloadRunner` does the work, and `MemberFactory` holds the class and monster lists, so a new class or monster needs changes there too.
+- `site/` runs the simulator as an app on a shared website: a small Node server that starts `scripts/site_engine.rb` for each run, with limits (`RunLimits`, `site/server/app.ts`). Test it with `npm test --prefix site`, build its page with `npm run build:site --prefix ui`. Host names and paths belong in `site/deploy/site.env`, which git ignores, never in tracked files.
 - `ui/` (Vite + React) is the app the server serves. `docs/portal/` is a separate Docusaurus site (port 3000) that renders the ADRs and specs and has its own copy of the simulation components.
 
 ## Conventions

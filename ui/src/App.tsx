@@ -1,3 +1,4 @@
+import { onSite } from './api'
 import { SimulationDashboard } from './components/Simulation'
 
 function App() {
@@ -7,7 +8,7 @@ function App() {
       <meta name="build-time" content={version} />
       <h1>Simulation Laboratory</h1>
       <p>
-        <a href="/docs">View Documentation</a>
+        {onSite ? <a href="/">← Apps</a> : <a href="/docs">View Documentation</a>}
       </p>
       <SimulationDashboard />
       <footer style={{ marginTop: '4rem', padding: '1rem', borderTop: '1px solid #eee', fontSize: '0.7rem', color: '#999', textAlign: 'center' }}>

@@ -1,0 +1,24 @@
+[Unit]
+Description=Combat simulator web dev server
+After=network.target
+
+[Service]
+User=${DEV_USER}
+WorkingDirectory=${REPO}/ui
+Environment=DEV_HOST=${DEV_HOST}
+ExecStart=${DEV_NODE_DIR}/bin/node node_modules/vite/bin/vite.js --config vite.config.ts --base /sim/
+Restart=on-failure
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=${REPO} ${DEV_NODE_DIR}
+BindPaths=${REPO}/ui/node_modules
+ReadWritePaths=${REPO}/ui/node_modules
+InaccessiblePaths=${DEV_DATA_DIR}
+InaccessiblePaths=-/run/user -/run/credentials -/run/${DEV_RUNTIME_DIR}
+PrivateTmp=yes
+PrivateDevices=yes
+
+[Install]
+WantedBy=multi-user.target

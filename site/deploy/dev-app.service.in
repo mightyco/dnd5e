@@ -1,0 +1,38 @@
+[Unit]
+Description=Combat simulator server (dev)
+After=network.target
+
+[Service]
+User=${DEV_USER}
+Group=${DEV_GROUP}
+WorkingDirectory=${REPO}/site
+Environment=RUN_DIR=/run/${DEV_RUNTIME_DIR} RUBY=${RUBY_DIR}/bin/ruby
+RuntimeDirectory=${DEV_RUNTIME_DIR}/sim
+RuntimeDirectoryMode=0750
+UMask=0077
+ExecStart=${DEV_NODE_DIR}/bin/node --watch server/index.ts
+Restart=on-failure
+# The same limits as in production.
+CPUQuota=50%
+CPUWeight=20
+Nice=10
+MemoryHigh=640M
+MemoryMax=768M
+MemorySwapMax=0
+TasksMax=64
+# Running out of memory ends the simulation, not the server.
+OOMPolicy=continue
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=tmpfs
+# Only what the service needs from /home; new secrets there stay hidden by default.
+BindReadOnlyPaths=${REPO} ${DEV_NODE_DIR}
+InaccessiblePaths=${DEV_DATA_DIR}
+InaccessiblePaths=-/run/user -/run/credentials
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

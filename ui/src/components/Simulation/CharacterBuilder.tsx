@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { api } from '../../api';
 import { FluidDetails } from './FluidDetails';
 
 export const CharacterBuilder = ({ onSave }) => {
@@ -70,8 +71,7 @@ export const CharacterBuilder = ({ onSave }) => {
   };
 
   useEffect(() => {
-    fetch('/api/metadata')
-      .then(res => res.json())
+    api('GET', '/metadata')
       .then(data => {
         if (!data.ui_schema) {
           data.ui_schema = { character_fields: [] };

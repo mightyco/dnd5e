@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { api, message } from '../../api';
 import { CharacterBuilder } from './CharacterBuilder';
 import { FluidDetails } from './FluidDetails';
 
@@ -30,10 +31,10 @@ export const ScenarioConfigurator = ({ onRun, initialConfig, onConfigHandled }) 
 
   const [newVar, setNewVar] = useState({ name: '', values: '' });
   const [showConfirm, setShowConfirm] = useState(false);
+  const [running, setRunning] = useState(false);
 
   useEffect(() => {
-    fetch('/api/metadata')
-      .then(res => res.json())
+    api('GET', '/metadata')
       .then(data => {
         if (!data.ui_schema) {
           data.ui_schema = { character_fields: [] };
@@ -173,18 +174,15 @@ export const ScenarioConfigurator = ({ onRun, initialConfig, onConfigHandled }) 
     }
     
     setShowConfirm(false);
+    setRunning(true);
     const payload = buildPayload();
     
     try {
-      const response = await fetch('/api/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const results = await response.json();
-      onRun(results);
+      onRun(await api('POST', '/run', payload));
     } catch (err) {
-      alert('Failed to run custom simulation');
+      alert(message(err));
+    } finally {
+      setRunning(false);
     }
   };
 
@@ -341,7 +339,7 @@ export const ScenarioConfigurator = ({ onRun, initialConfig, onConfigHandled }) 
             <input type="number" value={simConfig.max_rounds} onChange={(e) => setSimConfig({ ...simConfig, max_rounds: parseInt(e.target.value) })} style={{ width: '100%', padding: '0.5rem' }} />
           </div>
         </div>
-        <button onClick={handleRun} data-testid="launch-experiment" style={{ padding: '12px 30px', fontSize: '1rem' }}>🚀 Launch Experiment</button>
+        <button onClick={handleRun} disabled={running} data-testid="launch-experiment" style={{ padding: '12px 30px', fontSize: '1rem' }}>{running ? 'Running…' : '🚀 Launch Experiment'}</button>
       </div>
     </div>
   );
