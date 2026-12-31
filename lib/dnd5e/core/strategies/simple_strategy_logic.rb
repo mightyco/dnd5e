@@ -29,17 +29,14 @@ module Dnd5e
           current_pos = combat.grid.find_position(combatant)
           return unless target_pos && current_pos
 
-          execute_grid_move(combatant, current_pos, target_pos, combatant.turn_context.movement_available?, combat)
+          execute_grid_move(combatant, target_pos, attack.range, combat)
         end
 
-        def execute_grid_move(combatant, _cur_pos, target_pos, speed, combat)
+        def execute_grid_move(combatant, target_pos, reach, combat)
           path = Helpers::Pathfinder.new(combat.grid).find_path(
-            combat.grid.find_position(combatant), target_pos, combatant
+            combat.grid.find_position(combatant), target_pos, combatant, reach: reach
           )
-          return if path.empty?
-
-          trim_path_for_occupancy(path, target_pos, combat.grid)
-          apply_move_segment(combatant, path, speed, combat)
+          apply_move_segment(combatant, path, combatant.turn_context.movement_available?, combat)
         end
 
         def execute_attacks(combatant, target, attack, combat)

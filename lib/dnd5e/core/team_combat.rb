@@ -25,8 +25,8 @@ module Dnd5e
         # result_handler and logger are deprecated/ignored here, handled via observers
         super(combatants: teams.first.members + teams.last.members, dice_roller: dice_roller, distance: distance,
               max_rounds: max_rounds)
-        setup_stationary_grid(distance)
       end
+
       # Runs the combat and handles the results.
       #
       # @return [void]
@@ -69,15 +69,8 @@ module Dnd5e
 
       private
 
-      def setup_stationary_grid(dist)
-        @grid.occupants.clear
-        @teams.each_with_index do |team, i|
-          pos = i.zero? ? Point2D.new(0, 0) : Point2D.new(dist, 0)
-          team.members.each do |member|
-            @grid.remove(member)
-            @grid.place(member, pos)
-          end
-        end
+      def sides
+        @teams.map(&:members)
       end
 
       # Deprecated: legacy turn logic moved to strategies

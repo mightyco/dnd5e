@@ -28,6 +28,23 @@ module Dnd5e
         assert_instance_of Core::Strategies::BattleMasterStrategy, character.strategy
       end
 
+      def test_numbers_duplicate_combatant_names
+        combat = first_combat(with_goblins('count' => 5))
+        expected = %w[Hero] + (1..5).map { |n| "Goblin #{n}" }
+
+        assert_equal expected.sort, combat[:initial_positions].keys.sort
+        assert_equal expected.sort, combat[:combatants].map { |c| c[:name] }.sort
+      end
+
+      def test_bows_from_weapon_registry_shoot_at_range
+        assert_equal 150, Core::WeaponRegistry.create('longbow').range
+        assert_equal 80, Core::WeaponRegistry.create('shortbow').range
+
+        round_one = first_combat(archer_payload)[:rounds].first[:events]
+
+        assert(round_one.any? { |e| e[:type] == :attack && e[:attacker] == 'Archer' })
+      end
+
       def test_combatants_reach_each_other_from_far_away
         result = @runner.run(payload('distance' => 600))
 
@@ -94,6 +111,16 @@ module Dnd5e
         base = payload
         base['teams'][1] = base['teams'][1].merge(extra)
         base
+      end
+
+      def first_combat(config)
+        @runner.run(config)[:results].first[:data].first
+      end
+
+      def archer_payload
+        run = payload('num_simulations' => 1, 'distance' => 120)
+        run['teams'][0]['members'] = [{ 'name' => 'Archer', 'type' => 'fighter', 'weapon' => 'longbow' }]
+        run
       end
     end
   end

@@ -105,7 +105,38 @@ module Dnd5e
         assert_predicate @combat, :over?
       end
 
+      def test_starts_teams_in_deterministic_non_overlapping_formation
+        positions = combat_positions(@combat)
+        second = TeamCombat.new(teams: [@heroes, @goblins], distance: 30)
+
+        assert_equal positions.size, positions.uniq.size
+        assert_equal positions, combat_positions(second)
+      end
+
+      def test_surrounded_attackers_never_share_a_square
+        combat = surrounded_combat
+        combat.teams.last.members.each { |goblin| run_turn(goblin, combat) }
+        squares = combat_positions(combat)
+
+        assert_equal squares.size, squares.uniq.size
+      end
+
       private
+
+      def combat_positions(combat)
+        combat.combatants.map { |combatant| combat.grid.find_position(combatant) }
+      end
+
+      def surrounded_combat
+        hero = Builders::CharacterBuilder.new(name: 'Hero').as_fighter(level: 5).build
+        pack = Array.new(10) { |i| Builders::MonsterBuilder.new(name: "Goblin #{i}").as_goblin.build }
+        TeamCombat.new(teams: [Team.new(name: 'H', members: [hero]), Team.new(name: 'M', members: pack)])
+      end
+
+      def run_turn(combatant, combat)
+        combatant.start_turn
+        combatant.strategy.execute_turn(combatant, combat)
+      end
 
       def kill_team(team)
         team.members.each { |m| m.statblock.take_damage(m.statblock.hit_points) }

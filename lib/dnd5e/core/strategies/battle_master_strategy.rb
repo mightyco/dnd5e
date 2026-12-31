@@ -123,10 +123,8 @@ module Dnd5e
           target_pos = combat.grid.find_position(target)
           return unless current_pos && target_pos
 
-          path = Helpers::Pathfinder.new(combat.grid).find_path(current_pos, target_pos)
-          return if path.empty?
-
-          segment, = calculate_move_segment(path, move_dist, combat.grid)
+          path = Helpers::Pathfinder.new(combat.grid).find_path(current_pos, target_pos, combatant, reach: 5)
+          segment, = calculate_move_segment(combatant, path, move_dist, combat.grid)
           combat.move_combatant(combatant, segment)
         end
       end

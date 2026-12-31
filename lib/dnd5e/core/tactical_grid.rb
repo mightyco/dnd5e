@@ -4,8 +4,87 @@ require_relative 'point_2d'
 
 module Dnd5e
   module Core
+    # Occupancy and forced-movement helpers for TacticalGrid.
+    module GridOccupancy
+      # The dead leave their square free.
+      def occupied?(point)
+        @occupants[point]&.any? { |occupant| blocking?(occupant) }
+      end
+
+      # Returns true if a combatant can end a move here: 2024 rules do not allow it in another creature's space.
+      def can_end_at?(point, combatant = nil)
+        return free_for?(point, combatant) if combatant.nil? || squares_per_side(combatant) == 1
+
+        footprint(point, combatant).all? { |sq| free_for?(sq, combatant) }
+      end
+
+      # Moves a combatant up to a number of feet away from a point, stopping short of anyone in the way.
+      def push(combatant, from, feet)
+        start = find_position(combatant)
+        steps = push_squares(start, from, feet)
+        landing = steps.take_while { |square| can_end_at?(square, combatant) }.last
+        move(combatant, landing) if landing
+      end
+
+      # Returns true if a combatant can enter this square.
+      def traversable?(point, combatant = nil)
+        return !occupied?(point) unless combatant
+        return passable?(point, combatant) if squares_per_side(combatant) == 1
+
+        footprint(point, combatant).all? { |pt| passable?(pt, combatant) }
+      end
+
+      # Returns true if the square is occupied by an ally of the combatant.
+      def ally_occupied?(point, combatant)
+        @occupants[point]&.any? { |occupant| !occupant.equal?(combatant) && ally?(occupant, combatant) }
+      end
+
+      # Returns true if the square is occupied by the combatant itself.
+      def self_occupied?(point, combatant)
+        @occupants[point]&.include?(combatant)
+      end
+
+      private
+
+      def free_for?(point, combatant)
+        occupants = @occupants[point]
+        occupants.nil? || occupants.all? { |occupant| occupant.equal?(combatant) || !blocking?(occupant) }
+      end
+
+      def passable?(point, combatant)
+        occupants = @occupants[point]
+        occupants.nil? || occupants.all? do |occupant|
+          occupant.equal?(combatant) || !blocking?(occupant) || ally?(occupant, combatant)
+        end
+      end
+
+      def push_squares(start, from, feet)
+        dx = start.x - from.x
+        dy = start.y - from.y
+        length = Math.hypot(dx, dy)
+        return [] if length.zero?
+
+        5.step(feet, 5).map { |step| pushed_point(start, dx / length * step, dy / length * step) }
+      end
+
+      def pushed_point(start, offset_x, offset_y)
+        Point2D.new(start.x + ((offset_x.round / 5) * 5), start.y + ((offset_y.round / 5) * 5))
+      end
+
+      def ally?(one, other)
+        one.respond_to?(:team) && other.respond_to?(:team) && !other.team.nil? && one.team == other.team
+      end
+
+      def blocking?(occupant)
+        statblock = occupant.respond_to?(:statblock) ? occupant.statblock : nil
+        !statblock.respond_to?(:alive?) || statblock.alive?
+      end
+    end
+
     # Manages combatant occupancy and spatial queries on a 5ft square grid.
     class TacticalGrid
+      include GridOccupancy
+
       attr_reader :occupants
 
       def initialize
@@ -33,8 +112,10 @@ module Dnd5e
 
       # Places a combatant at a specific point.
       def place(combatant, point)
-        @occupants[point] ||= []
-        @occupants[point] << combatant unless @occupants[point].include?(combatant)
+        footprint(point, combatant).each do |sq|
+          @occupants[sq] ||= []
+          @occupants[sq] << combatant unless @occupants[sq].include?(combatant)
+        end
         @position_cache[combatant] = point
       end
 
@@ -46,44 +127,10 @@ module Dnd5e
 
       # Removes a combatant from the grid.
       def remove(combatant)
-        old_pos = @position_cache[combatant]
-        @occupants[old_pos]&.delete(combatant) if old_pos
-        @position_cache.delete(combatant)
-      end
+        old_pos = @position_cache.delete(combatant)
+        return unless old_pos
 
-      def occupied?(point)
-        @occupants[point] && !@occupants[point].empty?
-      end
-
-      # Returns true if a combatant can end their turn/move at this square.
-      def can_end_at?(point, _combatant = nil)
-        # We only allow sharing a square if the grid is in "stationary backport" mode
-        # defined as having multiple occupants at 0,0 already.
-        return true if point == Point2D.new(0, 0) || point.y.zero?
-
-        !occupied?(point)
-      end
-
-      # Returns true if a combatant can enter this square.
-      def traversable?(point, combatant = nil)
-        return !occupied?(point) unless combatant
-        return passable?(point, combatant) if squares_per_side(combatant) == 1
-
-        footprint(point, combatant).all? { |pt| passable?(pt, combatant) }
-      end
-
-      # Returns true if the square is occupied by an ally of the combatant.
-      def ally_occupied?(point, combatant)
-        list = @occupants[point]
-        return false unless list
-        return false unless combatant.respond_to?(:team) && combatant.team
-
-        list.any? { |occ| occ.respond_to?(:team) && occ.team == combatant.team && occ != combatant }
-      end
-
-      # Returns true if the square is occupied by the combatant itself.
-      def self_occupied?(point, combatant)
-        @occupants[point]&.include?(combatant)
+        footprint(old_pos, combatant).each { |sq| @occupants[sq]&.delete(combatant) }
       end
 
       # Returns all grid points a combatant occupies when its top-left is at the given origin.
@@ -126,14 +173,10 @@ module Dnd5e
       def combatants_within(center, radius)
         @occupants.select do |pos, _list|
           distance(center, pos) <= radius
-        end.values.flatten
+        end.values.flatten.uniq
       end
 
       private
-
-      def passable?(point, combatant)
-        !occupied?(point) || self_occupied?(point, combatant) || ally_occupied?(point, combatant)
-      end
 
       def squares_per_side(combatant)
         size = combatant.respond_to?(:statblock) ? combatant.statblock.size : :medium
