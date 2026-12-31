@@ -18,7 +18,7 @@ module Dnd5e
           return unless best_pos
           return unless combat.grid.distance(best_pos, target_pos) > combat.grid.distance(current_pos, target_pos)
 
-          apply_retreat_move(combatant, current_pos, best_pos, speed, combat)
+          apply_retreat_move(combatant, best_pos, speed, combat)
         end
 
         def find_best_retreat_pos(combatant, current_pos, target_pos, combat)
@@ -27,68 +27,56 @@ module Dnd5e
                 .max_by { |n| combat.grid.distance(n, target_pos) }
         end
 
-        def apply_retreat_move(combatant, start, direction, speed, combat)
-          segment, used = calculate_move_segment_away(start, direction, speed, combat)
+        def apply_retreat_move(combatant, direction, speed, combat)
+          segment, used = calculate_move_segment_away(combatant, direction, speed, combat)
           return if segment.empty?
 
           combat.move_combatant(combatant, segment)
           combatant.turn_context.use_movement(used)
         end
 
-        def calculate_move_segment_away(start, direction, speed, combat)
+        def calculate_move_segment_away(combatant, direction, speed, combat)
+          start = combat.grid.find_position(combatant)
           off = [direction.x - start.x, direction.y - start.y]
-          segment, _curr, rem = build_away_segment(start, off, speed, combat)
+          segment, rem = build_away_segment(combatant, off, speed, combat)
           [segment, speed - rem]
         end
 
-        def build_away_segment(start, off, speed, combat)
+        def build_away_segment(combatant, off, speed, combat)
           segment = []
-          curr = start
+          curr = combat.grid.find_position(combatant)
           rem = speed
           while rem >= 5
-            curr, moved = step_away(curr, off, combat)
+            curr, moved = step_away(combatant, curr, off, combat)
             break unless moved
 
             segment << curr
             rem -= 5
           end
-          [segment, curr, rem]
+          [segment, rem]
         end
 
-        def step_away(curr, off, combat)
+        def step_away(combatant, curr, off, combat)
           nxt = Point2D.new(curr.x + off[0], curr.y + off[1])
-          return [nxt, true] if can_move_to?(nxt, combat)
+          return [nxt, true] if combat.grid.can_end_at?(nxt, combatant)
 
           [curr, false]
         end
 
-        def can_move_to?(point, combat)
-          combat.grid.traversable?(point, nil) && combat.grid.can_end_at?(point)
-        end
-
-        def trim_path_for_occupancy(path, target_pos, grid)
-          path.pop if path.last == target_pos && grid.occupied?(target_pos)
-        end
-
         def apply_move_segment(combatant, path, speed, combat)
-          segment, used = calculate_move_segment(path, speed, combat.grid)
+          segment, used = calculate_move_segment(combatant, path, speed, combat.grid)
           return if segment.empty?
 
           combat.move_combatant(combatant, segment)
           combatant.turn_context.use_movement(used)
         end
 
-        def calculate_move_segment(path, speed, grid)
+        # As far along the path as the speed allows, ending where the combatant can stop.
+        def calculate_move_segment(combatant, path, speed, grid)
           remaining = speed
-          segment = []
-          path.each do |point|
-            cost = grid.movement_cost(point)
-            break if cost > remaining
-
-            segment << point
-            remaining -= cost
-          end
-          [segment, speed - remaining]
+          segment = path.take_while { |point| (remaining -= grid.movement_cost(point)) >= 0 }
+          segment.pop until segment.empty? || grid.can_end_at?(segment.last, combatant)
+          [segment, segment.sum { |point| grid.movement_cost(point) }]
         end
 
         def should_kite?(combatant, target, combat)

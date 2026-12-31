@@ -3,14 +3,73 @@
 module Dnd5e
   module Core
     module Helpers
+      # Finds a path to the nearest stoppable square within reach of a goal.
+      module ApproachSearch
+        private
+
+        def approach(start, goal, combatant, reach)
+          target_reach = effective_reach(goal, combatant, reach)
+          return [] if heuristic(start, goal) <= target_reach && @grid.can_end_at?(start, combatant)
+
+          ctx = { start: start, goal: goal, combatant: combatant, reach: target_reach,
+                  open_set: [[0, start, 0]], g_scores: { start => 0 }, came_from: {} }
+          reconstruct_path(ctx[:came_from], search_approach(ctx))
+        end
+
+        # If every square within reach is taken (e.g. a surrounded target), stop at the next free ring
+        # instead of exhausting MAX_STEPS looking for space that is not there.
+        def effective_reach(goal, combatant, reach)
+          return reach if reach > 20
+
+          (reach..40).step(5).find { |dist| ring_has_space?(goal, dist, combatant) } || reach
+        end
+
+        def ring_has_space?(goal, dist, combatant)
+          (-dist..dist).step(5).any? { |offset| ring_edge_free?(goal, dist, offset, combatant) }
+        end
+
+        def ring_edge_free?(goal, dist, offset, combatant)
+          [[offset, -dist], [offset, dist], [-dist, offset], [dist, offset]].any? do |dx, dy|
+            @grid.can_end_at?(Point2D.new(goal.x + dx, goal.y + dy), combatant)
+          end
+        end
+
+        def search_approach(ctx)
+          closest = ctx[:start]
+          self.class::MAX_STEPS.times do
+            _, current, cost = ctx[:open_set].pop
+            break unless current
+            next if cost > ctx[:g_scores][current]
+
+            closest = current if closer?(current, closest, ctx) && @grid.can_end_at?(current, ctx[:combatant])
+            break if heuristic(closest, ctx[:goal]) <= ctx[:reach]
+
+            expand_node(current, cost, ctx)
+          end
+          closest
+        end
+
+        def closer?(point, other, ctx)
+          heuristic(point, ctx[:goal]) < heuristic(other, ctx[:goal])
+        end
+      end
+
       # An A* pathfinder for the 5ft square grid.
       class Pathfinder
+        include ApproachSearch
+
+        MAX_STEPS = 1000
+
         def initialize(grid)
           @grid = grid
         end
 
         # Returns an array of points from start to goal (exclusive of start).
-        def find_path(start, goal, combatant = nil)
+        #
+        # With a reach, the path ends on the nearest square within that many feet of the goal where the
+        # combatant can stop. If there is none, it goes to the closest such square that was found.
+        def find_path(start, goal, combatant = nil, reach: nil)
+          return approach(start, goal, combatant, reach) if reach
           return [] if start == goal
 
           # node structure: [priority, current_point, g_score], sorted so that the best one is last
@@ -31,7 +90,7 @@ module Dnd5e
           iterations = 0
           while open_set.any?
             iterations += 1
-            return nil if iterations > 1000
+            return nil if iterations > MAX_STEPS
 
             _, current, current_g = open_set.pop
 
@@ -68,7 +127,7 @@ module Dnd5e
         # the ones nearest the straight line, finds one of them without exploring the rest.
         # The three values share one integer because comparing arrays is slow.
         def priority(point, cost, ctx)
-          remaining = heuristic(point, ctx[:goal])
+          remaining = [heuristic(point, ctx[:goal]) - (ctx[:reach] || 0), 0].max
           offset = [line_offset(point, ctx[:start], ctx[:goal]), 0xFFFFFF].min
           ((((cost + remaining) << 14) | remaining) << 24) | offset
         end
@@ -86,7 +145,7 @@ module Dnd5e
             # Compare costs first: it is much cheaper than the occupancy check.
             tentative_g = current_g + @grid.movement_cost(neighbor)
             next unless tentative_g < ctx[:g_scores].fetch(neighbor, 1_000_000)
-            next unless @grid.traversable?(neighbor, ctx[:combatant]) || neighbor == ctx[:goal]
+            next unless @grid.traversable?(neighbor, ctx[:combatant]) || (neighbor == ctx[:goal] && !ctx[:reach])
 
             ctx[:came_from][neighbor] = current
             ctx[:g_scores][neighbor] = tentative_g

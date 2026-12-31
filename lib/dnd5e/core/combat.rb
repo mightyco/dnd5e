@@ -83,6 +83,8 @@ module Dnd5e
 
     # Manages spatial queries and movement for Combat.
     module CombatSpatial
+      RANK_OFFSETS = [0, 5, -5, 10, -10].freeze
+
       private
 
       def grid_distance(comb1, comb2)
@@ -137,12 +139,26 @@ module Dnd5e
         val.is_a?(Integer) ? Point2D.new(val, 0) : val
       end
 
+      # Lines both sides up facing each other, with their front ranks `dist` feet apart.
       def setup_stationary_grid(dist)
         @combatants.each { |c| @grid.remove(c) }
-        mid = [@combatants.size / 2, 1].max
-        @combatants.uniq.each_with_index do |c, i|
-          pos = i < mid ? Point2D.new(0, 0) : Point2D.new(dist, 0)
-          @grid.place(c, pos)
+        sides.zip([[0, -5], [dist, 5]]).each do |members, (front, backwards)|
+          members.each { |member| @grid.place(member, formation_square(member, front, backwards)) }
+        end
+      end
+
+      def sides
+        everyone = @combatants.uniq
+        middle = [@combatants.size / 2, 1].max
+        [everyone.take(middle), everyone.drop(middle)]
+      end
+
+      # The first free square, from the middle of the front rank outwards and then the ranks behind it.
+      def formation_square(member, front, backwards)
+        (0..).each do |rank|
+          squares = RANK_OFFSETS.map { |y| Point2D.new(front + (rank * backwards), y) }
+          free = squares.find { |square| @grid.can_end_at?(square, member) }
+          return free if free
         end
       end
     end

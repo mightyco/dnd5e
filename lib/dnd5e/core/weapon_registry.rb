@@ -9,8 +9,9 @@ module Dnd5e
         'greatsword' => { damage: '2d6', stat: :strength, mastery: :graze, properties: %i[heavy two_handed] },
         'dagger' => { damage: '1d4', stat: :dexterity, mastery: :nick, properties: %i[light finesse thrown] },
         'shortsword' => { damage: '1d6', stat: :dexterity, mastery: :vex, properties: %i[finesse light] },
-        'longbow' => { damage: '1d8', stat: :dexterity, mastery: :slow, properties: %i[ranged heavy two_handed] },
-        'shortbow' => { damage: '1d6', stat: :dexterity, mastery: :vex, properties: %i[ranged two_handed] },
+        'longbow' => { damage: '1d8', stat: :dexterity, mastery: :slow, properties: %i[ranged heavy two_handed],
+                       range: 150 },
+        'shortbow' => { damage: '1d6', stat: :dexterity, mastery: :vex, properties: %i[ranged two_handed], range: 80 },
         'greataxe' => { damage: '1d12', stat: :strength, mastery: :cleave, properties: %i[heavy two_handed] },
         'warhammer' => { damage: '1d8', stat: :strength, mastery: :topple, properties: [:versatile] },
         'pike' => { damage: '1d10', stat: :strength, mastery: :push, properties: %i[heavy reach two_handed] },
@@ -27,7 +28,8 @@ module Dnd5e
           damage_dice: Dice.parse(data[:damage]),
           relevant_stat: data[:stat],
           mastery: data[:mastery],
-          properties: data[:properties]
+          properties: data[:properties],
+          range: data[:range]
         )
       end
 

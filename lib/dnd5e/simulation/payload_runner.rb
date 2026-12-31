@@ -40,14 +40,35 @@ module Dnd5e
           max_rounds: payload['max_rounds'] || 100,
           distance: payload['distance'] || 30
         )
-        factory = MemberFactory.new(payload['level'] || 1)
-        payload['teams'].each { |team| builder.with_team(build_team(team, factory)) }
+        build_teams(payload).each { |team| builder.with_team(team) }
         builder.build
       end
 
-      def build_team(cfg, factory)
-        configs = cfg['template'] ? [cfg['template']] * (cfg['count'] || 1).to_i : cfg['members']
-        Core::Team.new(name: cfg['name'], members: configs.map { |member| factory.build(member) })
+      def build_teams(payload)
+        factory = MemberFactory.new(payload['level'] || 1)
+        rosters = number_duplicates(payload['teams'].map { |team| roster(team) })
+        payload['teams'].zip(rosters).map do |team, members|
+          Core::Team.new(name: team['name'], members: members.map { |member| factory.build(member) })
+        end
+      end
+
+      def roster(team)
+        team['template'] ? [team['template']] * (team['count'] || 1).to_i : team['members']
+      end
+
+      # The results refer to combatants by name, so every name has to be different.
+      def number_duplicates(rosters)
+        totals = rosters.flatten.map { |member| member['name'] }.tally
+        taken = totals.keys.to_set
+        rosters.map { |members| members.map { |member| unique_member(member, totals, taken) } }
+      end
+
+      def unique_member(member, totals, taken)
+        name = member['name']
+        return member if name.nil? || totals[name] == 1
+
+        number = (1..).find { |n| taken.add?("#{name} #{n}") }
+        member.merge('name' => "#{name} #{number}")
       end
     end
   end

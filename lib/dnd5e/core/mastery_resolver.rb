@@ -37,7 +37,6 @@ module Dnd5e
                                 })
       end
 
-      # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
       def self.resolve_push(attacker, defender, combat)
         return unless combat
 
@@ -51,18 +50,7 @@ module Dnd5e
           return
         end
 
-        # Calculate direction vector
-        dx = defn_pos.x - att_pos.x
-        dy = defn_pos.y - att_pos.y
-
-        mag = Math.sqrt((dx**2) + (dy**2))
-        return if mag.zero?
-
-        push_x = ((dx / mag) * 10).round / 5 * 5
-        push_y = ((dy / mag) * 10).round / 5 * 5
-
-        new_pos = Point2D.new(defn_pos.x + push_x, defn_pos.y + push_y)
-        combat.grid.move(defender, new_pos)
+        combat.grid.push(defender, att_pos, 10)
         notify_mastery(combat, attacker, defender, :push, true)
       end
 

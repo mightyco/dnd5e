@@ -64,24 +64,11 @@ module Dnd5e
           notify_mastery(context[:options][:combat], context[:attacker], context[:defender], :pushing_attack, success)
         end
 
-        # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
         def execute_push(combat, attacker, defender)
           attacker_pos = combat.grid.find_position(attacker)
-          defender_pos = combat.grid.find_position(defender)
-          return unless attacker_pos && defender_pos
+          return unless attacker_pos && combat.grid.find_position(defender)
 
-          # Calculate direction vector
-          dx = defender_pos.x - attacker_pos.x
-          dy = defender_pos.y - attacker_pos.y
-          mag = Math.sqrt((dx**2) + (dy**2))
-          return if mag.zero?
-
-          # Push 15ft away
-          push_x = ((dx / mag) * 15).round / 5 * 5
-          push_y = ((dy / mag) * 15).round / 5 * 5
-
-          new_pos = Point2D.new(defender_pos.x + push_x, defender_pos.y + push_y)
-          combat.grid.move(defender, new_pos)
+          combat.grid.push(defender, attacker_pos, 15)
         end
 
         def notify_mastery(combat, attacker, defender, mastery, success)
