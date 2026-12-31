@@ -28,6 +28,12 @@ module Dnd5e
         assert_instance_of Core::Strategies::BattleMasterStrategy, character.strategy
       end
 
+      def test_combatants_reach_each_other_from_far_away
+        result = @runner.run(payload('distance' => 600))
+
+        assert(result[:results].first[:data].none? { |combat| combat[:timeout] })
+      end
+
       def test_every_preset_is_within_the_limits
         Dir[File.expand_path('../../../data/simulations/presets/*.json', __dir__)].each do |path|
           preset = JSON.parse(File.read(path)).merge('num_simulations' => 1)
@@ -37,7 +43,7 @@ module Dnd5e
       end
 
       def test_refuses_bad_numbers
-        { 'num_simulations' => 501, 'max_rounds' => 0, 'distance' => 125, 'level' => 2.5 }.each do |field, value|
+        { 'num_simulations' => 501, 'max_rounds' => 0, 'distance' => 605, 'level' => 2.5 }.each do |field, value|
           assert_refused(/must be a whole number/, payload(field => value))
         end
       end
